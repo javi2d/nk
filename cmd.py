@@ -36,7 +36,7 @@ def __call__( self , route , delegated = 0 , **kwargs ):
 
 
 
-__mod__ = mdl.uberModule()
+__mod__ = mdl.uber.uberModule()
 
 
 
@@ -49,7 +49,7 @@ def command( route , delegated = 0 , **kwargs ):
 
 	'Revisar esta funcion, debe funcionar en cualquier modulo regular, uber y los ejecutados por shell'
 
-	mod = mdl.module( 1 + delegated )  # 
+	mod = mdl.uber.module( 1 + delegated )  # 
 
 	def deco( fun , mod = mod ):
 		

@@ -104,7 +104,7 @@ def __call__( self , *args , **kwargs  ):
 RENDER_DATA_PATH = nk.TEMP( 'render.data' )
 
 
-__mod__ = mdl.uberModule()
+__mod__ = mdl.uber.uberModule()
 
 
 ########    ###     ######  ##    ##    ########     ###    ########    ###    

@@ -28,7 +28,7 @@ from contextlib import contextmanager
 THREAD_LOCKS = {}
 
 
-__mod__ = mdl.uberModule()
+__mod__ = mdl.uber.uberModule()
 
 
 

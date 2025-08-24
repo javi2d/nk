@@ -22,7 +22,7 @@ LAPSE = time.time()
 LOCALIZE_TAG = '@localize'
 
 
-__mod__ = mdl.uberModule()
+__mod__ = mdl.uber.uberModule()
 
 
 

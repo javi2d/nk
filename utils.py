@@ -19,7 +19,7 @@ from contextlib import contextmanager
 FIXED_HIERO_SHORTCUTS = False
 
 
-__mod__ = mdl.uberModule()
+__mod__ = mdl.uber.uberModule()
 
 
 def fix_hiero_shortcuts():
@@ -143,65 +143,3 @@ def selection_centroid():
 
 	return xpos,ypos
 
-
-########  ########  ########  ######  ######## ########  ######  
-##     ## ##     ## ##       ##    ## ##          ##    ##    ## 
-##     ## ##     ## ##       ##       ##          ##    ##       
-########  ########  ######    ######  ######      ##     ######  
-##        ##   ##   ##             ## ##          ##          ## 
-##        ##    ##  ##       ##    ## ##          ##    ##    ## 
-##        ##     ## ########  ######  ########    ##     ######  
-
-
-def preset_dict_parse( data ):
-
-	res = {}
-
-	for line in data.split('\n'):
-		
-		if not line.strip() or line.strip().startswith('#'): continue
-
-		k,v = [ i.strip() for i in line.split(' ',1) ]
-
-		res[k] = v
-
-	return res
-
-
-def load_ocio_config( knob_config ):
-
-	log.info(' >> Loading OCIO config')
-	
-	root = nuke.root()
-	root.readKnobs( knob_config )
-
-	log.info(' << Loading OCIO config')
-
-
-
-def load_preferences_default( knob_config ):
-
-	CONFIG = __mod__.preset_dict_parse( knob_config )
-
-	prefs_path = nk.HOME( f"preferences{nuke.env['NukeVersionMajor']}.{nuke.env['NukeVersionMinor']}.nk" )
-
-	if not prefs_path.exists():
-
-		log.info(' >> Setting default preferences')
-
-		prefs_node = nuke.toNode('preferences')
-
-		for k,v in CONFIG.items():
-
-			prefs_node[k].fromScript( v )	
-
-
-def load_knob_defaults( knob_config ):
-
-	CONFIG = __mod__.preset_dict_parse( knob_config )
-
-	log.info(' Loading Knob Defaults')
-	
-	for k,v in CONFIG.items():
-
-		nuke.knobDefault( k , v )

@@ -26,7 +26,7 @@ def __call__( self, *args , **kwargs ):
 	return __mod__.SyncTask( *args , **kwargs )
 
 
-__mod__ = mdl.uberModule()
+__mod__ = mdl.uber.uberModule()
 
 
 def sync_reader( node , trg , date_folder = True , workers = 3 ):

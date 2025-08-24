@@ -24,7 +24,7 @@ def __call__( self , *args , **kwargs ):
 	return nk.label.font( *args , **kwargs )
 
 
-__mod__ = mdl.uberModule()
+__mod__ = mdl.uber.uberModule()
 
 
 

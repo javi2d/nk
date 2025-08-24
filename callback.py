@@ -33,7 +33,7 @@ def __call__( self, cbname , *nodeClasses ):
 	return deco
 
 
-__mod__ = mdl.uberModule()
+__mod__ = mdl.uber.uberModule()
 
 
 

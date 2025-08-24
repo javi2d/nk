@@ -20,7 +20,7 @@ import nukescripts
 from contextlib import contextmanager
 
 
-__mod__ = mdl.uberModule()
+__mod__ = mdl.uber.uberModule()
 
 
 
@@ -198,7 +198,7 @@ def relink( rnode , alt_path = None ):
 
 			last_file = ( norm_path % last_frame ) if '%' in norm_path else loc_path
 
-			loc_online = last_file.isfile()
+			loc_online = mdl.shell( last_file ).isfile()
 
 			if loc_online:
 

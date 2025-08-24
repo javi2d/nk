@@ -85,48 +85,14 @@ logging.getLogger('Hiero').setLevel( logging.INFO )
 
 
 
-from . import ( 
 
-	callback,
-
-	nscript,
-
-	sync,
-
-	localize,
-
-	node,
-	
-	ocio,
-
-	read,
-	
-	render,
-	script,
-
-	utils,
-
-	pyside,
-
-	)
-
-
-if nuke.GUI:
-	
-	from . import (
-
-	cmd,
-	label, 
-	history,
-	taskbar,
-
-	dev,
-
-	)
-
-
-
-
+ ######  ########    ###    ########  ######## ##     ## ########  
+##    ##    ##      ## ##   ##     ##    ##    ##     ## ##     ## 
+##          ##     ##   ##  ##     ##    ##    ##     ## ##     ## 
+ ######     ##    ##     ## ########     ##    ##     ## ########  
+      ##    ##    ######### ##   ##      ##    ##     ## ##        
+##    ##    ##    ##     ## ##    ##     ##    ##     ## ##        
+ ######     ##    ##     ## ##     ##    ##     #######  ##      
 
 
 def scan_plugins( path ):
@@ -141,16 +107,6 @@ def scan_plugins( path ):
 			nuke.pluginAddPath( P )
 
 
-
-
-
- ######  ########    ###    ########  ######## ##     ## ########  
-##    ##    ##      ## ##   ##     ##    ##    ##     ## ##     ## 
-##          ##     ##   ##  ##     ##    ##    ##     ## ##     ## 
- ######     ##    ##     ## ########     ##    ##     ## ########  
-      ##    ##    ######### ##   ##      ##    ##     ## ##        
-##    ##    ##    ##     ## ##    ##     ##    ##     ## ##        
- ######     ##    ##     ## ##     ##    ##     #######  ##      
 
   
 nuke.pluginAddPath( mdl.shell( './startup' ) )
@@ -184,6 +140,64 @@ def on_menu( func = None ):
 	
 	else:
 		[ cb() for cb in nk.MENU_CHAIN ] 	
+
+
+
+##     ##  #######  ########  ##     ## ##       ########  ######  
+###   ### ##     ## ##     ## ##     ## ##       ##       ##    ## 
+#### #### ##     ## ##     ## ##     ## ##       ##       ##       
+## ### ## ##     ## ##     ## ##     ## ##       ######    ######  
+##     ## ##     ## ##     ## ##     ## ##       ##             ## 
+##     ## ##     ## ##     ## ##     ## ##       ##       ##    ## 
+##     ##  #######  ########   #######  ######## ########  ######  
+
+
+
+from . import ( 
+
+	callback,
+
+	nscript,
+
+	sync,
+
+	localize,
+
+	node,
+	
+	ocio,
+
+	read,
+	
+	render,
+	script,
+
+	pipeline,
+
+	utils,
+
+	pyside,
+
+	)
+
+
+if nuke.GUI:
+	
+	from . import (
+
+	cmd,
+	label, 
+	history,
+	taskbar,
+
+	dev,
+
+	)
+
+
+
+
+
 
 
 

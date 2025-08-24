@@ -11,6 +11,7 @@ import time
 
 import nuke
 import nukescripts
+import inspect
 
 import mdl
 
@@ -20,10 +21,10 @@ import copy
 from contextlib import contextmanager
 
 
+SEPS = 0
 
-__mod__ = mdl.uberModule()
 
-
+__mod__ = mdl.uber.uberModule()
 
 
 ##        #######     ###    ########  
@@ -33,12 +34,6 @@ __mod__ = mdl.uberModule()
 ##       ##     ## ######### ##     ## 
 ##       ##     ## ##     ## ##     ## 
 ########  #######  ##     ## ########  
-
-
-
-
-
-
 
 
 def load_unode( path ,  delegated = 0 ): #ncls , ucls ,
@@ -51,19 +46,13 @@ def load_unode( path ,  delegated = 0 ): #ncls , ucls ,
 	'pre-evaluation'
 	path.module_eval()
 
-
-	''
-
 	ucls = path.name()
 	ncls = ucls.split('.')[0]
 
 	# if ncls == 'Panel': ncls == 'PanelNode'
 
-
 	# ucls = path.basename().rpartition( '.node.py' )[0]
 	# ncls = ucls.split('.')[0]
-
-
 
 	'warn if already defined ucls'
 	if ucls in nk.USER_CLASSES:
@@ -71,10 +60,7 @@ def load_unode( path ,  delegated = 0 ): #ncls , ucls ,
 
 	nk.USER_CLASSES[ ucls ] = path
 
-
 	log.info( f'  +unode : {path.basename()}' )	
-
-
 
 	'apply unode callbacks'
 
@@ -87,14 +73,9 @@ def load_unode( path ,  delegated = 0 ): #ncls , ucls ,
 			'Registramos el callback de la ncls (sin route)'
 			nk.callback.apply_callback( cbname , ncls )
 
-
 		'Registramos el callback de la ucls '
 		route = path , cbname
 		nk.callback.apply_callback( cbname , ucls , route )
-
-
-
-
 
 
  ######  ########  ########    ###    ######## ######## 
@@ -149,7 +130,7 @@ def create_user_node( ucls , params = '' , inpanel = True , forceFloat = False )
 
 			panel.showControlPanel( forceFloat = forceFloat )
 
-			print( dir(panel) )
+			# print( dir(panel) )
 
 			return panel
 
@@ -334,9 +315,13 @@ def get_ucls_knobs( ucls ):
 
 	mod = nscript_path.module_eval()
 
-	seps = []
+	seps = 0
 
 	for TYPE, ROUTE , VALUE in nscript_path.traverse_module():
+
+		# print( 9999 , TYPE , ROUTE , VALUE )
+
+		'El traverse es meramente estructural el codigo ya esta ejecutado'
 
 		LEVEL = len(ROUTE)-1
 
@@ -355,7 +340,6 @@ def get_ucls_knobs( ucls ):
 		name = ROUTE[-1]
 		cur = VALUE
 
-
 		if TYPE == 'Name':
 			
 			if isinstance( cur , nuke.Knob ):
@@ -368,13 +352,6 @@ def get_ucls_knobs( ucls ):
 				idx = 0 if cur.in_tab else 1
 				
 				knobs += nk.nscript.get_ucls_knobs( cur.ucls  )[ idx: ] #, knobs
-
-			elif isinstance( cur , str ):
-
-				label = nuke.Text_Knob( '' , '' , cur )
-				
-				knobs.append( label )
-
 
 		elif TYPE == 'ClassDef':
 
@@ -398,7 +375,12 @@ def get_ucls_knobs( ucls ):
 				cur = nuke.Tab_Knob( '' , None , nuke.TABENDGROUP )
 				END_TABS.append( cur)	
 
-
+			elif cur.__bases__ == ( nk.ClosedGroup, ):	
+		
+				cur = nuke.Tab_Knob( name , name.replace('_',' ') , nuke.TABBEGINCLOSEDGROUP )
+				knobs.append(cur)
+				cur = nuke.Tab_Knob( '' , None , nuke.TABENDGROUP )
+				END_TABS.append( cur)	
 
 
 	return knobs	
@@ -449,8 +431,6 @@ def build_node( node , ncls , ucls ,  rebuild = False ):
 	
 	if not deps:
 		return
-
-	
 
 	deps = [ nk.nscript.get_ucls_path( ucls ) for ucls in deps ]
 
@@ -515,8 +495,12 @@ def build_node( node , ncls , ucls ,  rebuild = False ):
 
 			if k.name() in values:
 				k.fromScript( values[ k.name() ])
-			
-			node.addKnob( k )
+
+			try:
+				node.addKnob( k )
+			except:
+				raise RuntimeError( f'Error adding knob "{node.fullName()}.{k.name()}"' )
+
 
 		log.info( f' << Build Node: ( {ncls}/{ucls} ) {node.fullName()}' )
 
@@ -636,10 +620,20 @@ class Group:
 nk.Group = Group
 
 
+class ClosedGroup:
+	pass
+
+nk.ClosedGroup = ClosedGroup
+
+
 class TabGroup:
 	pass
 
 nk.TabGroup = TabGroup
+
+
+
+
 
 
 # class Section:
@@ -660,15 +654,35 @@ nk.TabGroup = TabGroup
 
 
 
+def Sep( value = ' ' ):
+
+	knob = nuke.Text_Knob( f'sep{__mod__.SEPS}' , '' , value )
+	__mod__.SEPS += 1
+
+	return knob
+
+nk.Sep = Sep
+
+
+
+
 def Separator( value = ' ' ):
-		
-	return nuke.Text_Knob( '' , '' , value )
+	
+	parent_frame = inspect.currentframe().f_back
+
+	sep_name = f'sep{__mod__.SEPS}'
+
+	knob = nuke.Text_Knob( sep_name , '' , value )
+
+	parent_frame.f_locals[ sep_name ] = knob
+
+	__mod__.SEPS += 1
+
+	return knob
+	
+
 
 nk.Separator = Separator
-
-
-
-
 
 
 
@@ -692,8 +706,6 @@ class Dependency:
 
 
 nk.Dependency = Dependency
-
-
 
 
 def get_proto_knob( att ):
@@ -728,7 +740,6 @@ def get_proto_knob( att ):
 			
 			knob = _knob( '' , label )
 		
-
 		else:
 			
 			knob = _knob( '' , label , value )

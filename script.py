@@ -19,7 +19,7 @@ from contextlib import contextmanager
 
 LAST_SCRIPT_CLOSED = None
 
-__mod__ = mdl.uberModule()
+__mod__ = mdl.uber.uberModule()
 
 
 
