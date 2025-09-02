@@ -43,24 +43,25 @@ def load_unode( path ,  delegated = 0 ): #ncls , ucls ,
 	path = mdl.shell( path , delegated = 1 + delegated)
 	assert path.isfile()
 
-	'pre-evaluation'
-	path.module_eval()
-
 	ucls = path.name()
 	ncls = ucls.split('.')[0]
 
 	# if ncls == 'Panel': ncls == 'PanelNode'
 
-	# ucls = path.basename().rpartition( '.node.py' )[0]
-	# ncls = ucls.split('.')[0]
+	stored = nk.USER_CLASSES.setdefault( ucls , path )
 
-	'warn if already defined ucls'
-	if ucls in nk.USER_CLASSES:
-		log.warn( f'Override of ucls {ucls} with {path}' )
+	if stored != path:
+
+		log.warn( f'Duplicated ucls {ucls} ( NOT LOADED ) with path: {path}' )
+		return
 
 	nk.USER_CLASSES[ ucls ] = path
 
 	log.info( f'  +unode : {path.basename()}' )	
+
+
+	'pre-evaluation'
+	path.module_eval()
 
 	'apply unode callbacks'
 
@@ -78,6 +79,9 @@ def load_unode( path ,  delegated = 0 ): #ncls , ucls ,
 		nk.callback.apply_callback( cbname , ucls , route )
 
 
+
+
+
  ######  ########  ########    ###    ######## ######## 
 ##    ## ##     ## ##         ## ##      ##    ##       
 ##       ##     ## ##        ##   ##     ##    ##       
@@ -85,6 +89,8 @@ def load_unode( path ,  delegated = 0 ): #ncls , ucls ,
 ##       ##   ##   ##       #########    ##    ##       
 ##    ## ##    ##  ##       ##     ##    ##    ##       
  ######  ##     ## ######## ##     ##    ##    ######## 
+
+
 
 
 
@@ -136,11 +142,11 @@ def create_user_node( ucls , params = '' , inpanel = True , forceFloat = False )
 
 		else:		
 
-			node_name = ucls.split('.')[-1]
+			node_name = ucls.replace( '.' , '_' ) #ucls.split('.')[-1]
 
 			'inpanel define la forma de crear el nodo'
 
-			params = f'name {node_name} ' + params
+			params = f'name {node_name} ' +  params
 
 			node = nuke.createNode( ncls , params , inpanel = inpanel )
 
@@ -411,21 +417,20 @@ def build_node( node , ncls , ucls ,  rebuild = False ):
 
 	'por aqui siempre entra un nodo, nunca la clase PanelNode'
 	
-	'ucls not registered ( no unode file )'
-	if ucls not in nk.USER_CLASSES:
-		# log.warn( f'Unregistered ucls {ucls}, unable to build')
-		return
-
-
 	'Nodes inside locked live groups'
 	if node.locked():
 		log.warn( f'Node locked {node.fullName()}, unable to build')
 		return
 
+	if node.isClone():
+		log.warn( f'Node clone {node.fullName()}, unable to build')
+		return	
 
-	# mdl.debug()
+	'ucls not registered ( no unode file )'
+	if ucls not in nk.USER_CLASSES:
+		log.warn( f'Unregistered ucls {ucls}, unable to build')
+		return
 
-	# ncls = node.Class()
 
 	deps = nk.nscript.get_ucls_dependencies( ucls )
 	
@@ -446,15 +451,12 @@ def build_node( node , ncls , ucls ,  rebuild = False ):
 	code_changed =  old_mtimes != cur_mtimes 		
 
 
-
 	if rebuild or code_changed:
 
 		
 		log.info( f' >> Build Node: ( {ncls}/{ucls} ) {node.fullName()}' )
 
 		'build node'
-
-
 		if ncls == 'PanelNode':
 			node.addKnob( nuke.BeginTabGroup_Knob() )
 
@@ -481,11 +483,11 @@ def build_node( node , ncls , ucls ,  rebuild = False ):
 			user = node.knobs().get( 'User' , None )
 
 			sep.setFlag( nuke.INVISIBLE )
+			
 			if user:
 				user.setFlag( nuke.INVISIBLE )
 
 		sep.setTooltip( cur_mtimes )
-
 
 		'add knobs and restore values'
 

@@ -14,6 +14,8 @@ import nk
 
 import os
 import sys
+import time
+
 
 import inspect
 
@@ -22,7 +24,7 @@ import inspect
 '''
 
 
-APPLIED_CALLBACKS = []
+# APPLIED_CALLBACKS = []
 
 
 
@@ -104,11 +106,11 @@ def apply_callback( cbname , ncls , route = None ):
 		ncls = ncls or params['nodeClass'].default
 
 	if __mod__.current_applied_callbacks( cbname , '*' ):
-		log.debug( f' ~cb *.{cbname}' )
+		log.debug( f' ~cb *.{cbname} (already applied)' )
 		return 	
 
 	if __mod__.current_applied_callbacks( cbname , ncls ):
-		log.debug( f' ~cb {ncls}.{cbname}' )
+		log.debug( f' ~cb {ncls}.{cbname} (already applied)' )
 		return
 
 
@@ -122,10 +124,11 @@ def apply_callback( cbname , ncls , route = None ):
 
 			matches = [ c for c in callbacks if c[0].__name__ == 'nk_generic_callback' ]
 
-			if matches: log.debug( f'CLEANUP SINGLE CALLBACKS FOR {cbname}' )
+			if matches: 
+
+				log.debug( f'Removing single callbacks for {cbname} (override by *)' )
 
 			callbacks[:] = [ c for c in callbacks if c not in matches ]
-
 
 
 	'apply callback if not present'
@@ -159,6 +162,18 @@ def apply_callback( cbname , ncls , route = None ):
 	log.debug( f' +cb {ncls}.{cbname} ' )
 
 
+# def callback_wrapper( cbname ):
+
+# 	cbname = cbname
+
+# 	def nk_generic_callback( *args , **kwargs ):
+# 		return nk.callback.generic_callback( cbname , *args , **kwargs )
+
+# 	return nk_generic_callback
+
+
+
+
 
 
 
@@ -174,12 +189,33 @@ def apply_callback( cbname , ncls , route = None ):
 # if nuke.GUI:
 
 
+def global_onCreate():
+
+	node = nuke.thisNode()
+
+	ncls = nuke.thisClass()
+
+	ucls = nk.ACTIVE_UCLS or nuke.value( nk.SEP_NAME , '' ) or ncls
+
+	if ucls not in nk.USER_CLASSES or node.locked() or node.isClone():
+		return
+
+	nk.BUILDING = True
+	try:
+		'Do rebuild node on Panels'
+		nk.nscript.build_node( node , ncls , ucls )
+
+	finally:	
+		nk.BUILDING = False	
+
+__mod__.add_callback( global_onCreate ,  'onCreate' ,'*'  )		
+
 
 def root_onCreate():
 
 	nk.ROOT_OFFLINE = False
-
-	log.debug( f' >> ROOT ONLINE' )
+	lapse = time.time() - nk.ROOT_LAPSE
+	log.info( f' >> ROOT ONLINE {lapse:.04f}s' )
 
 __mod__.add_callback( root_onCreate ,  'onCreate' , 'Root'  )	
 
@@ -188,60 +224,21 @@ __mod__.add_callback( root_onCreate ,  'onCreate' , 'Root'  )
 def root_onDestroy():
 
 	nk.ROOT_OFFLINE = True
-
-	log.debug( f' >> ROOT OFFLINE' )
+	nk.ROOT_LAPSE = time.time()
+	log.info( f' >> ROOT OFFLINE' )
 
 __mod__.add_callback( root_onDestroy ,  'onDestroy' , 'Root'  )			
 
 
 
-def global_onCreate():
-
-	if not nuke.GUI: return
-
-	node = nuke.thisNode()
-
-	if node.isClone(): return
-
-	ncls = nuke.thisClass()
-
-	ucls = nk.ACTIVE_UCLS or nuke.value( nk.SEP_NAME , '' ) or ncls
-
-	nk.BUILDING = True
-
-	try:
-
-		'Do rebuild node on Panels'
-		
-		nk.nscript.build_node( node , ncls , ucls )
-
-	finally:	
-		
-		nk.BUILDING = False	
-
-
-__mod__.add_callback( global_onCreate ,  'onCreate' ,'*'  )		
-
-
-
-
-
-
-
-
-
-
 def generic_callback( cbname , *args , **kwargs ):
+
 
 	kname = None
 
-	node = nuke.thisNode()
-
-	ncls = nuke.thisClass()
-
-	'knobChanged micro filter' 
-
 	if cbname == 'knobChanged':
+
+		'knobChanged micro filter' 
 		
 		kname = nuke.thisKnob().name()
 
@@ -251,27 +248,15 @@ def generic_callback( cbname , *args , **kwargs ):
 		if kname in ( 'xpos' , 'ypos'  , 'selected' ): # and not node.shown():
 			return
 
-		# 'validate node'
-		# try:
-
-		# 	node.Class()
-
-		# 	# locked = nuke.thisNode().locked()
-		# except:
-		# 	log.warn( f'\n\n!!! PYTHON KNOB NOT ATTACHED TO NODE -> THIS SHOULD NOT HAPPEN : {type(node)} {cbname} {kname}\n\n' )
-
-		# 	return	
-
 
 	node = nuke.thisNode()
-
 	ncls = nuke.thisClass()
 
 	ucls = nk.ACTIVE_UCLS or nuke.value( nk.SEP_NAME , '' ) or ncls
 
 	callbacks = __mod__.get_callbacks( cbname , ncls , ucls , kname )
 
-	# mdl.debug()
+	# log.debug( f'generic >> {(cbname , ncls , ucls , nk.USER_CLASSES)}' )
 
 	res = [ cb( *args , **kwargs ) for cb in callbacks ]
 
@@ -317,9 +302,6 @@ def build_autolabel( results ):
 
 
 
-
-
-
 def get_callbacks(  cbname , ncls , ucls , kname = None ):
 
 
@@ -343,14 +325,8 @@ def get_callbacks(  cbname , ncls , ucls , kname = None ):
 	for dep in deps:
 		CHAIN += ROUTES.get( dep , [] )
 
-
 	if not CHAIN:
 		return []
-
-
-	# if cbname not in [ 'autolabel' , 'defaultColorspaceMapper' ]:
-	# 	log.debug( f' @ {ucls}:{cbname}.{kname or "*"}  [{len(CHAIN)}] ' ) # >> {CHAIN}
-
 
 	callbacks = []
 
@@ -365,7 +341,6 @@ def get_callbacks(  cbname , ncls , ucls , kname = None ):
 			callbacks.append( getattr( mod , kname , None ) )
 
 		callbacks.append( getattr( mod , fun_name , None ) )		
-
 
 	callbacks = [ k for k in callbacks if k ]
 

@@ -95,36 +95,6 @@ def context():
 
 
 
-
-
-
-
-
-
-
-
-# def add_plugins( path , recursive = False ):
-
-# 	'Include path as container of plugins and menu commands'
-# 	'Se hace en la fase init'
-# 	'Se escanea la estructura y se incluyen los subdirs en el plugin add path'
-	
-# 	path = mdl.shell( path , delegated = 1 )
-	
-# 	assert path.isdir() , 'No such folder %s' % path
-
-# 	for P,D,F in path.walk():
-
-# 		if P('*.gizmo').glob() or P('*.png').glob(): 
-# 			nuke.pluginAddPath( P )
-
-# 		if not recursive: break
-
-# 		D[:] = [ d for d in D if not d.startswith('__') ] 	
-
-
-
-
 def add_separator( route , **kwargs ):
 
 	toolbar,tail = route.split( '/' , 1 )
@@ -157,26 +127,13 @@ def load_commands( root_folder , menu = '' ):
 
 	assert root.isdir() , f'\n\n!!! No such folder {root}\n'
 
-	# if not menu:
-	# 	'autocrea los directorios de los toolbars'
-	# 	for D in TOOLBAR_NAMES:
-	# 		root( D ).mkdir()
-
-
 	routes = []
-
 
 	for P,D,F in root.walk():	
 		
 		D[:] = [ d for d in D if not d.startswith('.') ]
 		if P == root and not menu: continue
 
-
-
-		'.nk .gizmo .py .png'
-
-		# if P('*.gizmo').glob() or P('*.png').glob(): 
-		
 		nuke.pluginAddPath( P )
 
 		F = [ fname for fname in F if fname.split('.')[-1] in ['nk','gizmo','py'] ]
@@ -214,19 +171,26 @@ def load_commands( root_folder , menu = '' ):
 
 
 
-
-
-
 DEFAULT_CODE = '''
 
-kwargs = { 
-	
-	'label'    : '',
-	'shortcut' : '',
+'
 
-}
+class params:
+
+	label = ''
+	shortcut = ''
+	icon = 'flagship.png'
+
+	tooltip = ''
+	index = -1
+	readonly = False 
+	shortcutContext = 2  # 0==Window, 1=Application, 2=DAG
+
 
 import nuke
+import mdl
+import nk
+
 
 def invoke():
 	pass

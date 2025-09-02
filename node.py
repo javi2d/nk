@@ -71,19 +71,19 @@ def set_focus( kname  , always = False ):
 
 
 
-	#key = nuke.fromNode( node ) , kname
+	# #key = nuke.fromNode( node ) , kname
 
-	key = hash( node )
+	# key = hash( node )
 
-	if key not in IN_FOCUS:
+	# if key not in IN_FOCUS:
 
-		def focus( knob = knob ):
+	# 	def focus( knob = knob ):
 			
-			nuke.executeInMainThread( lambda: knob.setFlag(0) )
+	# 		nuke.executeInMainThread( lambda: knob.setFlag(0) )
 
-		IN_FOCUS.append( key )
+	# 	IN_FOCUS.append( key )
 
-		mdl.mp.thread( focus ).start()
+	# 	mdl.mp.thread( focus ).start()
 
 
 

@@ -6,38 +6,102 @@ log = logging.getLogger(__name__)
 
 import os
 import sys
+import time
+
+from contextlib import contextmanager
 
 import nuke
 import mdl
 import nk
 
+
 __mod__ = mdl.uber.uberModule()
 
 
-def init():
+##        #######     ###    ########  ######## ########   ######  
+##       ##     ##   ## ##   ##     ## ##       ##     ## ##    ## 
+##       ##     ##  ##   ##  ##     ## ##       ##     ## ##       
+##       ##     ## ##     ## ##     ## ######   ########   ######  
+##       ##     ## ######### ##     ## ##       ##   ##         ## 
+##       ##     ## ##     ## ##     ## ##       ##    ##  ##    ## 
+########  #######  ##     ## ########  ######## ##     ##  ######  
 
-	paths = './plugins/Legacy ./plugins/Menu/Nuke ./plugins/Menu/Nodes ./unodes'.split()
 
-	for path in paths:
-		mdl.shell( path , delegated = 1 ).mkdir()
+def add_favorite_dir( name , path , *args , **kwargs ):
 
-	plugins = mdl.shell( './plugins' , delegated = 1 )
-	
-	'recursively add folders to nuke plugin path'
+	path = mdl.shell( path , delegated = 1 )
+	name = name or str( path )
+	nuke.addFavoriteDir( name , path , *args , **kwargs )
 
-	for P,D,F in plugins.walk():
+
+def scan_plugins( root ):
+
+	root = mdl.shell( root , delegated = 1 )
+
+	[ root( p ).mkdir() for p in 'Legacy Menus/Nuke Menus/Nodes'.split() ]
+
+	for P,D,F in root.walk():
 		if P('*.gizmo').glob() or P('*.png').glob(): 
-			nuke.pluginAddPath( P )
+			nuke.pluginAddPath( P )	
 
 
-def menu():
+def load_plugins( root ):
+
+	root = mdl.shell( root , delegated = 1 )
 
 	'commands'
-	nk.cmd.load_commands( mdl.shell( './plugins/Menu' , delegated = 1 ) )
+	nk.cmd.load_commands( root )	
+
+	if mdl.DEVMODE:
+
+		nk.cmd.add_command( 'Nuke/Dev/Reload Pipeline', lambda: __mod__.rebuild_pipeline() )
+		nk.cmd.add_command( 'Nuke/Dev/Rebuild Node', lambda: __mod__.rebuild_node() )
+
+		__mod__.add_favorite_dir( '../' + root.tail( 3 ) , root )
+
+
+
+def load_nodes( root ):
+
+	root = mdl.shell( root , delegated = 1 ).mkdir()
 
 	'load user nodes'
-	for path in mdl.shell('./unodes/*.py' , delegated = 1 ).glob():
+	for path in root( '*.py' ).glob():
 		nk.nscript.load_unode( path  )
+
+
+
+
+########  ######## ########  ##     ## #### ##       ########  
+##     ## ##       ##     ## ##     ##  ##  ##       ##     ## 
+##     ## ##       ##     ## ##     ##  ##  ##       ##     ## 
+########  ######   ########  ##     ##  ##  ##       ##     ## 
+##   ##   ##       ##     ## ##     ##  ##  ##       ##     ## 
+##    ##  ##       ##     ## ##     ##  ##  ##       ##     ## 
+##     ## ######## ########   #######  #### ######## ########  
+
+
+def rebuild_pipeline():
+
+
+	[ cb() for cb in nk.INIT_CHAIN ] 
+	[ cb() for cb in nk.MENU_CHAIN ]
+
+	log.info( 'Pipeline rebuilded' )
+
+
+def rebuild_node():
+
+	'poner los paneles visibles en una lista y ponerlos tb'
+
+	nodes = nuke.selectedNodes() or [ nuke.root() ]
+
+	for n in nodes:
+
+		nk.nscript.rebuild_node( n )
+
+		log.info( f'Rebuild Node {n.Class}' )
+
 
 
 

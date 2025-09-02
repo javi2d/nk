@@ -53,7 +53,7 @@ def get_colorspaces():
 		log.info( f'Loaded colorspaces {key}' )
 
 
-	# ººprint( 7777 , res )
+	# print( 7777 , res )
 
 
 	return res
