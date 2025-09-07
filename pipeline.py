@@ -34,36 +34,47 @@ def add_favorite_dir( name , path , *args , **kwargs ):
 	nuke.addFavoriteDir( name , path , *args , **kwargs )
 
 
+
 def scan_plugins( root ):
 
 	root = mdl.shell( root , delegated = 1 )
 
 	[ root( p ).mkdir() for p in 'Legacy Menus/Nuke Menus/Nodes'.split() ]
 
+	log.info( f'Scanning plugins at {root}'  )
+
 	for P,D,F in root.walk():
 		if P('*.gizmo').glob() or P('*.png').glob(): 
 			nuke.pluginAddPath( P )	
+
 
 
 def load_plugins( root ):
 
 	root = mdl.shell( root , delegated = 1 )
 
-	'commands'
-	nk.cmd.load_commands( root )	
-
 	if mdl.DEVMODE:
 
-		nk.cmd.add_command( 'Nuke/Dev/Reload Pipeline', lambda: __mod__.rebuild_pipeline() )
-		nk.cmd.add_command( 'Nuke/Dev/Rebuild Node', lambda: __mod__.rebuild_node() )
+		nk.cmd.add_command( 'Nuke/*Dev/Reload Pipeline', lambda: __mod__.rebuild_pipeline() , shortcut = 'alt+q' )
+		nk.cmd.add_command( 'Nuke/*Dev/Rebuild Node', lambda: __mod__.rebuild_node() , shortcut = 'alt+shift+q' )
 
-		__mod__.add_favorite_dir( '../' + root.tail( 3 ) , root )
+		__mod__.add_favorite_dir( root.name() , root )
+
+	'commands'
+
+	log.info( f'Loading plugins at {root}'  )
+
+	nk.cmd.load_commands( root )	
+
+
 
 
 
 def load_nodes( root ):
 
 	root = mdl.shell( root , delegated = 1 ).mkdir()
+
+	log.info( f'Loading unodes at {root}'  )
 
 	'load user nodes'
 	for path in root( '*.py' ).glob():
@@ -83,6 +94,7 @@ def load_nodes( root ):
 
 def rebuild_pipeline():
 
+	nk.cmd.cleanup_commands()
 
 	[ cb() for cb in nk.INIT_CHAIN ] 
 	[ cb() for cb in nk.MENU_CHAIN ]
@@ -93,6 +105,8 @@ def rebuild_pipeline():
 def rebuild_node():
 
 	'poner los paneles visibles en una lista y ponerlos tb'
+
+	__mod__.rebuild_pipeline()
 
 	nodes = nuke.selectedNodes() or [ nuke.root() ]
 

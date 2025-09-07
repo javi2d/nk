@@ -468,24 +468,15 @@ def build_node( node , ncls , ucls ,  rebuild = False ):
 		sep_value = '' if ucls == node.Class() else ucls	
 		sep = nuke.String_Knob( nk.SEP_NAME , 'uclass' , sep_value )
 
+		sep.setFlag( nuke.INVISIBLE )
+
 		node.addKnob(  sep  )
-
-		# rb = nuke.PyScript_Knob( 'build' , 'rebuild' , 'nk.nscript.rebuild_node()' )
-
-		# node.addKnob(  rb  )
-
-		# mdl.debug()
 		
-		if not mdl.DEVMODE:
+		'si nos ponemos en modo edit knobs se pueden editar'
 
-			'Hide SEP knobs'
-
-			user = node.knobs().get( 'User' , None )
-
-			sep.setFlag( nuke.INVISIBLE )
-			
-			if user:
-				user.setFlag( nuke.INVISIBLE )
+		user = node.knobs().get( 'User' , None )
+		if user:
+			user.setFlag( nuke.INVISIBLE )
 
 		sep.setTooltip( cur_mtimes )
 

@@ -322,7 +322,9 @@ def load( multiple = False ):
 
 	if not clipnames: return
 
-	pos = nk.utils.click_pos()
+	
+	# nk.utils.click_info()
+
 
 	prev_level = len( clipnames[0].split('/') )
 

@@ -120,14 +120,22 @@ def undo_disabled():
 
 
 
-def click_pos():
+def click_info():
 
 	selected = nuke.selectedNodes()
 	n = nuke.createNode( 'Dot' )
-	pos = n.xpos(),n.ypos()
+	xpos = n.xpos()
+	ypos = n.ypos()
+	conn = n.input(0)
 	nuke.undo()
 	[n.setSelected(True) for n in selected ]
-	return pos
+	return conn , xpos , ypos
+
+
+
+
+
+
 
 
 'group'
