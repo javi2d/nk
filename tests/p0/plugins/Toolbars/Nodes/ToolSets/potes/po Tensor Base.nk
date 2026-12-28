@@ -1,0 +1,185 @@
+set cut_paste_input [stack 0]
+version 16.0 v6
+push 0
+push $cut_paste_input
+Group {
+ inputs 2
+ name TensorBase
+ tile_color 0x245663ff
+ note_font_size 30
+ selected true
+ xpos -14083
+ ypos -13
+ addUserKnob {20 User l "Tensor Base"}
+ addUserKnob {41 which l color-albedo T Dissolve1.which}
+ addUserKnob {41 value l "noise size" T Multiply5.value}
+ addUserKnob {26 "" +STARTLINE}
+ addUserKnob {41 "StructTensorFlow_Tensor radius" l "Tensor radius" T "ILL_STRUCT_TENSOR_FLOW6.StructTensorFlow_Tensor radius"}
+ addUserKnob {26 ""}
+ addUserKnob {41 which_1 l res-noise-vector T Switch1.which}
+}
+ Input {
+  inputs 0
+  name plate
+  xpos -888
+  ypos -749
+  number 1
+ }
+ Dot {
+  name Dot125
+  xpos -866
+  ypos -698
+ }
+set N3a68c400 [stack 0]
+add_layer {shd_albedo_01 shd_albedo_01.red shd_albedo_01.green shd_albedo_01.blue}
+ Shuffle2 {
+  fromInput1 {
+   {0}
+   B
+  }
+  in1 shd_albedo_01
+  fromInput2 {
+   {0}
+   B
+  }
+  mappings "4 shd_albedo_01.red 0 0 rgba.red 0 0 shd_albedo_01.green 0 1 rgba.green 0 1 shd_albedo_01.blue 0 2 rgba.blue 0 2 black -1 -1 rgba.alpha 0 3"
+  name Shuffle16
+  label "\[value in1]"
+  xpos -1007
+  ypos -647
+ }
+push $N3a68c400
+ Dissolve {
+  inputs 2
+  channels rgb
+  which 0.5
+  name Dissolve1
+  xpos -888
+  ypos -606
+ }
+ NoOp {
+  name NoOp30
+  xpos -888
+  ypos -451
+ }
+set N3a68c800 [stack 0]
+ Dot {
+  name Dot126
+  xpos -986
+  ypos -459
+ }
+add_layer {P P.red P.green P.blue P.alpha P.X P.Y P.Z P.x pw.g pw.b P.y P.z P.X P.Y P.Z P.R P.G P.B pw.alpha pw.r N.red N.green N.blue P.other}
+ Shuffle2 {
+  fromInput1 {
+   {0}
+   B
+  }
+  in1 {P.red P.green P.blue -P.alpha -P.X -P.Y -P.Z -P.x}
+  fromInput2 {
+   {0}
+   B
+  }
+  mappings "4 P.red 0 0 rgba.red 0 0 P.green 0 1 rgba.green 0 1 P.blue 0 2 rgba.blue 0 2 black -1 -1 rgba.alpha 0 3"
+  name Shuffle15
+  label "\[value in1]"
+  xpos -1008
+  ypos -386
+ }
+ Multiply {
+  value 2.4
+  name Multiply5
+  xpos -1008
+  ypos -334
+ }
+ Expression {
+  expr0 (noise(r*size,g*size,b*size)**2)*10
+  expr1 (noise((r+size)*size,(g+size)*size,(b+size)*size)**2)*10
+  expr2 1
+  name Expression6
+  xpos -1008
+  ypos -285
+  addUserKnob {20 User}
+  addUserKnob {7 size l "" +STARTLINE}
+  size 50
+ }
+ Blur {
+  size 1.25
+  name Blur6
+  label "Size: \[value size]"
+  xpos -1008
+  ypos -211
+ }
+ Sharpen {
+  amount 1.25
+  name Sharpen7
+  xpos -1008
+  ypos -131
+ }
+set N3b071900 [stack 0]
+push $N3a68c800
+ NoOp {
+  name NoOp31
+  xpos -888
+  ypos -355
+ }
+set N3a68cc00 [stack 0]
+push $N3a68cc00
+push $N3a68cc00
+add_layer {N N.red N.green N.blue N.alpha}
+add_layer {Z Z.Z}
+ BlinkScript {
+  inputs 3
+  recompileCount 4
+  ProgramGroup 1
+  KernelDescription "3 \"StructTensorFlow\" iterate pixelWise 796b42bc70755957cc7e8a36ebddcc8493d9c58c6be5d9423d721375907c9d78 4 \"beauty\" Read Random \"normals\" Read Random \"zdepth\" Read Random \"dst\" Write Point 5 \"Tensor radius\" Int 1 AgAAAA== \"Beauty weight\" Float 1 AACAPw== \"Normal weight\" Float 1 AABAPw== \"Depth weight\" Float 1 MzOzPg== \"Min coherence\" Float 1 zczMPQ== 5 \"radius\" 1 1 Default \"beautyWeight\" 1 1 Default \"normalWeight\" 1 1 Default \"depthWeight\" 1 1 Default \"minCoherence\" 1 1 Default 0"
+  EncodedSource "1 4959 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"
+  rebuild ""
+  StructTensorFlow_normals {N.red N.green N.blue none}
+  StructTensorFlow_zdepth Z
+  "StructTensorFlow_Normal weight" 0.035
+  "StructTensorFlow_Depth weight" 0
+  rebuild_finalise ""
+  name ILL_STRUCT_TENSOR_FLOW6
+  xpos -888
+  ypos -242
+ }
+ Merge2 {
+  inputs 2
+  operation multiply
+  mix 0.485
+  name Merge19
+  xpos -888
+  ypos -125
+ }
+set N3b072300 [stack 0]
+push $N3b071900
+push $N3b072300
+ Input {
+  inputs 0
+  name img
+  xpos -629
+  ypos -674
+ }
+ Copy {
+  inputs 2
+  from0 rgba.red
+  to0 forward.u
+  from1 rgba.green
+  to1 forward.v
+  bbox B
+  name Copy14
+  xpos -629
+  ypos -138
+ }
+ Switch {
+  inputs 3
+  name Switch1
+  xpos -629
+  ypos -17
+ }
+ Output {
+  name Output1
+  xpos -629
+  ypos 131
+ }
+end_group

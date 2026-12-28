@@ -1,0 +1,435 @@
+set cut_paste_input [stack 0]
+version 16.0 v6
+push 0
+push $cut_paste_input
+Group {
+ inputs 2
+ name BrushMasked
+ tile_color 0x7a892bff
+ note_font_size 51
+ selected true
+ xpos -14393
+ ypos 259
+ addUserKnob {20 User}
+ addUserKnob {41 iterations l "number of iterations" T SemiLagPaperDistort6.iterations}
+ addUserKnob {41 rebuild l "Rebuild graph" -STARTLINE T SemiLagPaperDistort6.rebuild}
+ addUserKnob {41 distortion l "amount of distortion" T SemiLagPaperDistort6.distortion}
+ addUserKnob {26 "" +STARTLINE}
+}
+ Constant {
+  inputs 0
+  color 1
+  name Constant7
+  xpos -424
+  ypos -142
+ }
+ Input {
+  inputs 0
+  name matte
+  xpos -880
+  ypos -666
+  number 1
+ }
+ Input {
+  inputs 0
+  name img
+  xpos -629
+  ypos -674
+ }
+ Copy {
+  inputs 2
+  from0 rgba.alpha
+  to0 rgba.alpha
+  bbox B
+  name Copy1
+  xpos -625
+  ypos -259
+ }
+ Group {
+  inputs 2
+  name SemiLagPaperDistort6
+  label "iters: \[value iterations]\\ndist: \[value distortion]"
+  xpos -625
+  ypos -137
+  addUserKnob {20 controls l Controls}
+  addUserKnob {3 iterations l "number of iterations" R 1 200}
+  iterations 8
+  addUserKnob {7 distortion l "amount of distortion"}
+  distortion 120
+  addUserKnob {22 rebuild l "Rebuild graph" -STARTLINE T "\nimport nuke\n\ng = nuke.thisNode()\nn_iters = max(1, int(g\[\"iterations\"].value()))\n\ng.begin()\ntry:\n    src = nuke.toNode(\"Input1\")\n    paper = nuke.toNode(\"Input2\")\n    out = nuke.toNode(\"Output1\")\n\n    if src is None:\n        src = nuke.nodes.Input()\n        src.setName(\"Input1\", uncollide=True)\n        src\[\"number\"].setValue(0)\n        src.setXYpos(0, 0)\n\n    if paper is None:\n        paper = nuke.nodes.Input()\n        paper.setName(\"Input2\", uncollide=True)\n        paper\[\"number\"].setValue(1)\n        paper.setXYpos(320, 0)\n\n    if out is None:\n        out = nuke.nodes.Output()\n        out.setName(\"Output1\", uncollide=True)\n\n    # Delete everything except the group I/O anchors\n    for node in list(nuke.allNodes()):\n        if node.Class() not in (\"Input\", \"Output\"):\n            nuke.delete(node)\n\n    base_x  =  80\n    dep_x   = 360\n    plus_x  = 700\n    start_y = 120\n    step_y  = 170\n\n    prev_feedback = src\n    deposit_nodes = \[]\n    last_minus = src\n\n    for i in range(n_iters):\n        y = start_y + i * step_y\n\n        inode = nuke.nodes.IDistort()\n        inode.setName(\"iter_%02d\" % i, uncollide=True)\n        inode.setXYpos(base_x, y)\n        inode.setInput(0, prev_feedback)\n\n        try:\n            inode\[\"channels\"].setValue(\"all\")\n        except:\n            pass\n\n        # Assumes the distortion vectors are on a layer called \"uv\"\n        # on the main input stream.\n        try:\n            inode\[\"uv\"].setValue(\"uv\")\n        except:\n            pass\n\n        inode\[\"uv_scale\"].setExpression(\"parent.distortion / parent.iterations\")\n\n        imult = nuke.nodes.Multiply()\n        imult.setName(\"mult_%02d\" % i, uncollide=True)\n        imult.setXYpos(dep_x - 180, y)\n        imult.setInput(0, inode)\n\n        try:\n            imult\[\"channels\"].setValue(\"all\")\n        except:\n            pass\n\n        expr = \"1.0 / parent.iterations\"\n\n        if \"value\" in imult.knobs():\n            try:\n                size = imult\[\"value\"].arraySize()\n            except:\n                size = 4\n\n            for c in range(size):\n                try:\n                    imult\[\"value\"].setExpression(expr, c)\n                except:\n                    pass\n\n        paper_mult = nuke.nodes.Merge2()\n        paper_mult.setName(\"paper_mult_%02d\" % i, uncollide=True)\n        paper_mult.setXYpos(dep_x, y)\n        paper_mult\[\"operation\"].setValue(\"multiply\")\n        paper_mult.setInput(0, paper)\n        paper_mult.setInput(1, imult)\n\n        try:\n            paper_mult\[\"also_merge\"].setValue(\"all\")\n        except:\n            pass\n\n        minus = nuke.nodes.Merge2()\n        minus.setName(\"minus_%02d\" % i, uncollide=True)\n        minus.setXYpos(base_x, y + 80)\n        minus\[\"operation\"].setValue(\"minus\")\n        minus.setInput(0, paper_mult)\n        minus.setInput(1, inode)\n\n        try:\n            minus\[\"also_merge\"].setValue(\"all\")\n        except:\n            pass\n\n        prev_feedback = minus\n        last_minus = minus\n        deposit_nodes.append(paper_mult)\n\n    result = last_minus\n\n    for i, dep in enumerate(deposit_nodes):\n        py = start_y + i * 70\n\n        plus = nuke.nodes.Merge2()\n        plus.setName(\"plus_%02d\" % i, uncollide=True)\n        plus.setXYpos(plus_x, py)\n        plus\[\"operation\"].setValue(\"plus\")\n        plus.setInput(0, result)\n        plus.setInput(1, dep)\n\n        try:\n            plus\[\"also_merge\"].setValue(\"all\")\n        except:\n            pass\n\n        result = plus\n\n    out.setInput(0, result)\n    out.setXYpos(plus_x + 220, start_y + max(1, n_iters) * 70)\n\nfinally:\n    g.end()\n"}
+ }
+  Input {
+   inputs 0
+   name Input1
+   xpos 0
+  }
+  IDistort {
+   uv forward
+   uv_scale {{"parent.distortion / parent.iterations"}}
+   name iter_00
+   xpos 80
+   ypos 120
+  }
+set Nc0f1900 [stack 0]
+push $Nc0f1900
+  Multiply {
+   value {{"1.0 / parent.iterations"}}
+   name mult_00
+   xpos 180
+   ypos 120
+  }
+  Input {
+   inputs 0
+   name Input2
+   xpos 320
+   number 1
+  }
+set N6e591180 [stack 0]
+  Merge2 {
+   inputs 2
+   operation multiply
+   also_merge all
+   name paper_mult_00
+   xpos 360
+   ypos 120
+  }
+set Nc0f2800 [stack 0]
+  Merge2 {
+   inputs 2
+   operation minus
+   also_merge all
+   name minus_00
+   xpos 80
+   ypos 200
+  }
+  IDistort {
+   uv forward
+   uv_scale {{"parent.distortion / parent.iterations"}}
+   name iter_01
+   xpos 80
+   ypos 290
+  }
+set Nc0f3200 [stack 0]
+push $Nc0f3200
+  Multiply {
+   value {{"1.0 / parent.iterations"}}
+   name mult_01
+   xpos 180
+   ypos 290
+  }
+push $N6e591180
+  Merge2 {
+   inputs 2
+   operation multiply
+   also_merge all
+   name paper_mult_01
+   xpos 360
+   ypos 290
+  }
+set N5a1f4500 [stack 0]
+  Merge2 {
+   inputs 2
+   operation minus
+   also_merge all
+   name minus_01
+   xpos 80
+   ypos 370
+  }
+  IDistort {
+   uv forward
+   uv_scale {{"parent.distortion / parent.iterations"}}
+   name iter_02
+   xpos 80
+   ypos 460
+  }
+set N5a1f4f00 [stack 0]
+push $N5a1f4f00
+  Multiply {
+   value {{"1.0 / parent.iterations"}}
+   name mult_02
+   xpos 180
+   ypos 460
+  }
+push $N6e591180
+  Merge2 {
+   inputs 2
+   operation multiply
+   also_merge all
+   name paper_mult_02
+   xpos 360
+   ypos 460
+  }
+set N5a1f5e00 [stack 0]
+  Merge2 {
+   inputs 2
+   operation minus
+   also_merge all
+   name minus_02
+   xpos 80
+   ypos 540
+  }
+  IDistort {
+   uv forward
+   uv_scale {{"parent.distortion / parent.iterations"}}
+   name iter_03
+   xpos 80
+   ypos 630
+  }
+set N5a1f6800 [stack 0]
+push $N5a1f6800
+  Multiply {
+   value {{"1.0 / parent.iterations"}}
+   name mult_03
+   xpos 180
+   ypos 630
+  }
+push $N6e591180
+  Merge2 {
+   inputs 2
+   operation multiply
+   also_merge all
+   name paper_mult_03
+   xpos 360
+   ypos 630
+  }
+set N5a1f7700 [stack 0]
+  Merge2 {
+   inputs 2
+   operation minus
+   also_merge all
+   name minus_03
+   xpos 80
+   ypos 710
+  }
+  IDistort {
+   uv forward
+   uv_scale {{"parent.distortion / parent.iterations"}}
+   name iter_04
+   xpos 80
+   ypos 800
+  }
+set N42dac500 [stack 0]
+push $N42dac500
+  Multiply {
+   value {{"1.0 / parent.iterations"}}
+   name mult_04
+   xpos 180
+   ypos 800
+  }
+push $N6e591180
+  Merge2 {
+   inputs 2
+   operation multiply
+   also_merge all
+   name paper_mult_04
+   xpos 360
+   ypos 800
+  }
+set N42dad400 [stack 0]
+  Merge2 {
+   inputs 2
+   operation minus
+   also_merge all
+   name minus_04
+   xpos 80
+   ypos 880
+  }
+  IDistort {
+   uv forward
+   uv_scale {{"parent.distortion / parent.iterations"}}
+   name iter_05
+   xpos 80
+   ypos 970
+  }
+set N42dade00 [stack 0]
+push $N42dade00
+  Multiply {
+   value {{"1.0 / parent.iterations"}}
+   name mult_05
+   xpos 180
+   ypos 970
+  }
+push $N6e591180
+  Merge2 {
+   inputs 2
+   operation multiply
+   also_merge all
+   name paper_mult_05
+   xpos 360
+   ypos 970
+  }
+set N42daed00 [stack 0]
+  Merge2 {
+   inputs 2
+   operation minus
+   also_merge all
+   name minus_05
+   xpos 80
+   ypos 1050
+  }
+  IDistort {
+   uv forward
+   uv_scale {{"parent.distortion / parent.iterations"}}
+   name iter_06
+   xpos 80
+   ypos 1140
+  }
+set N42daf700 [stack 0]
+push $N42daf700
+  Multiply {
+   value {{"1.0 / parent.iterations"}}
+   name mult_06
+   xpos 180
+   ypos 1140
+  }
+push $N6e591180
+  Merge2 {
+   inputs 2
+   operation multiply
+   also_merge all
+   name paper_mult_06
+   xpos 360
+   ypos 1140
+  }
+set N17c8ca00 [stack 0]
+  Merge2 {
+   inputs 2
+   operation minus
+   also_merge all
+   name minus_06
+   xpos 80
+   ypos 1220
+  }
+  IDistort {
+   uv forward
+   uv_scale {{"parent.distortion / parent.iterations"}}
+   name iter_07
+   xpos 80
+   ypos 1310
+  }
+set N17c8d400 [stack 0]
+  Multiply {
+   value {{"1.0 / parent.iterations"}}
+   name mult_07
+   xpos 180
+   ypos 1310
+  }
+push $N6e591180
+  Merge2 {
+   inputs 2
+   operation multiply
+   also_merge all
+   name paper_mult_07
+   xpos 360
+   ypos 1310
+  }
+set N17c8e300 [stack 0]
+push $N17c8ca00
+push $N42daed00
+push $N42dad400
+push $N5a1f7700
+push $N5a1f5e00
+push $N5a1f4500
+push $Nc0f2800
+push $N17c8d400
+push $N17c8e300
+  Merge2 {
+   inputs 2
+   operation minus
+   also_merge all
+   name minus_07
+   xpos 80
+   ypos 1390
+  }
+  Merge2 {
+   inputs 2
+   operation plus
+   also_merge all
+   name plus_00
+   xpos 700
+   ypos 120
+  }
+  Merge2 {
+   inputs 2
+   operation plus
+   also_merge all
+   name plus_01
+   xpos 700
+   ypos 190
+  }
+  Merge2 {
+   inputs 2
+   operation plus
+   also_merge all
+   name plus_02
+   xpos 700
+   ypos 260
+  }
+  Merge2 {
+   inputs 2
+   operation plus
+   also_merge all
+   name plus_03
+   xpos 700
+   ypos 330
+  }
+  Merge2 {
+   inputs 2
+   operation plus
+   also_merge all
+   name plus_04
+   xpos 700
+   ypos 400
+  }
+  Merge2 {
+   inputs 2
+   operation plus
+   also_merge all
+   name plus_05
+   xpos 700
+   ypos 470
+  }
+  Merge2 {
+   inputs 2
+   operation plus
+   also_merge all
+   name plus_06
+   xpos 700
+   ypos 540
+  }
+  Merge2 {
+   inputs 2
+   operation plus
+   also_merge all
+   name plus_07
+   xpos 700
+   ypos 610
+  }
+  Output {
+   name Output1
+   xpos 920
+   ypos 680
+  }
+ end_group
+ Premult {
+  name Premult1
+  xpos -625
+  ypos -30
+ }
+set N53ef8000 [stack 0]
+ Viewer {
+  frame 1014
+  frame_range 1001-1089
+  viewerProcess "sRGB (ACES)"
+  monitorOutNDISenderName "Nuke - PON_170_0080_comp_compositing_v0001_i0003 - Viewer1"
+  name Viewer1
+  xpos -427
+  ypos 7
+ }
+push $N53ef8000
+ Output {
+  name Output1
+  xpos -625
+  ypos 97
+ }
+end_group

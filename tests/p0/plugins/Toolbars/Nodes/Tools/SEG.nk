@@ -1,0 +1,25 @@
+set cut_paste_input [stack 0]
+version 17.0 v3
+push $cut_paste_input
+Group {
+ name Group1
+ label "\[value icon]"
+ selected true
+ xpos -164
+ ypos 61
+ icon cmd/SEG
+ addUserKnob {20 User}
+ addUserKnob {1 string}
+ string "30 40"
+}
+ Input {
+  inputs 0
+  name Input1
+  xpos 0
+ }
+ Output {
+  name Output1
+  xpos 0
+  ypos 300
+ }
+end_group

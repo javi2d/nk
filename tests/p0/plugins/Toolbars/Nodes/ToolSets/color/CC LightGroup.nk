@@ -1,0 +1,446 @@
+set cut_paste_input [stack 0]
+push $cut_paste_input
+add_layer {rgba_sky rgba_sky.red rgba_sky.green rgba_sky.blue rgba_sky.alpha}
+Group {
+name CC_LightGroup
+tile_color 0x4775ff
+label "\[value in1]\n\[value note]\n"
+selected true
+xpos 4496
+ypos 1924
+addUserKnob {20 User l LightGroupCC}
+addUserKnob {1 note}
+addUserKnob {26 ""}
+addUserKnob {41 in1 l layer T shGet.in1}
+addUserKnob {6 show +STARTLINE}
+addUserKnob {26 ""}
+addUserKnob {22 python_button l reset T "with nuke.thisNode():\n\n    hs = nuke.toNode('hs')\n    hs.resetKnobsToDefault()\n    hs\['outgray_panelDropped'].setValue( True )\n\n    hs = nuke.toNode('hsa')\n    hs.resetKnobsToDefault()\n    hs\['outgray_panelDropped'].setValue( True )\n\n    nuke.toNode('grade').resetKnobsToDefault()\n    mix = nuke.toNode('mix')    \n    mix\['which'].setValue(1)" +STARTLINE}
+addUserKnob {26 ""}
+addUserKnob {41 black l lift T grade.black}
+addUserKnob {41 add l offset T grade.add}
+addUserKnob {41 multiply T grade.multiply}
+addUserKnob {41 gamma T grade.gamma}
+addUserKnob {26 "" +STARTLINE}
+addUserKnob {41 outgray_1 l "light tint" T hsa.outgray}
+addUserKnob {41 saturation_1 l "light sat" T hsa.saturation}
+addUserKnob {26 ""}
+addUserKnob {41 outgray l tint T hs.outgray}
+addUserKnob {41 saturation l sat T hs.saturation}
+addUserKnob {41 brightness l exp T hs.brightness}
+addUserKnob {26 ""}
+addUserKnob {41 which l mix T mix.which}
+}
+Input {
+inputs 0
+name mask
+xpos 583
+ypos 390
+number 1
+}
+Input {
+inputs 0
+name img
+xpos 267
+ypos -169
+}
+set Nf1b10480 [stack 0]
+Dot {
+name Dot8
+xpos 393
+ypos -165
+}
+set Nf1af8800 [stack 0]
+Dot {
+name Dot6
+xpos 477
+ypos -165
+}
+Shuffle2 {
+fromInput1 {
+{0}
+B
+}
+fromInput2 {
+{0}
+B
+}
+mappings "4 white -1 -1 rgba.red 0 0 white -1 -1 rgba.green 0 1 white -1 -1 rgba.blue 0 2 white -1 -1 rgba.alpha 0 3"
+name shWhite
+label "\[value in1]"
+xpos 443
+ypos 321
+}
+Switch {
+inputs 2
+which {{"\[exists parent.input1]"}}
+name Switch1
+xpos 443
+ypos 390
+}
+set Nf1ac8800 [stack 0]
+push $Nf1b10480
+Dot {
+name Dot3
+xpos 144
+ypos -165
+}
+set Nf1af9000 [stack 0]
+Shuffle2 {
+fromInput1 {
+{0}
+B
+}
+in1 rgba_sky
+fromInput2 {
+{0}
+B
+}
+mappings "4 rgba_sky.red 0 0 rgba.red 0 0 rgba_sky.green 0 1 rgba.green 0 1 rgba_sky.blue 0 2 rgba.blue 0 2 black -1 -1 rgba.alpha 0 3"
+name shGet
+label "\[value in1]"
+xpos -201
+ypos -175
+}
+set Nf1ac8d00 [stack 0]
+NoOp {
+name NoOp1
+xpos -201
+ypos -100
+}
+set Nf1af9400 [stack 0]
+push $Nf1ac8d00
+Dot {
+name Dot9
+xpos -329
+ypos -165
+}
+set Nf0337c00 [stack 0]
+add_layer {shd_albedo_01 shd_albedo_01.red shd_albedo_01.green shd_albedo_01.blue}
+Shuffle2 {
+fromInput1 {
+{0}
+B
+}
+in1 shd_albedo_01
+fromInput2 {
+{0}
+B
+}
+mappings "4 shd_albedo_01.red 0 0 rgba.red 0 0 shd_albedo_01.green 0 1 rgba.green 0 1 shd_albedo_01.blue 0 2 rgba.blue 0 2 black -1 -1 rgba.alpha 0 3"
+name shGet1
+label "\[value in1]"
+xpos -363
+ypos -75
+}
+Add {
+channels rgb
+value 1e-05
+name Add1
+xpos -363
+ypos -29
+}
+set N1ab79900 [stack 0]
+Merge2 {
+inputs 2
+operation divide
+name Merge3
+xpos -201
+ypos -29
+}
+HueShift {
+outgray_panelDropped true
+name hsa
+xpos -78
+ypos -29
+}
+Dot {
+name Dot10
+xpos -44
+ypos 17
+}
+push $N1ab79900
+Dot {
+name Dot11
+xpos -329
+ypos 17
+}
+Merge2 {
+inputs 2
+operation multiply
+name Merge4
+xpos -201
+ypos 13
+}
+set N1ab7b700 [stack 0]
+NoOp {
+name NoOp2
+xpos -201
+ypos 67
+}
+set N9874f400 [stack 0]
+push $N9874f400
+Saturation {
+saturation 0
+mode Maximum
+name Saturation1
+xpos -201
+ypos 112
+}
+set Nf1ac9200 [stack 0]
+Merge2 {
+inputs 2
+operation divide
+name Merge1
+xpos -343
+ypos 112
+}
+HueShift {
+outgray_panelDropped true
+name hs
+xpos -343
+ypos 173
+}
+push $Nf1ac9200
+Grade {
+name grade
+xpos -201
+ypos 173
+}
+Merge2 {
+inputs 2
+operation multiply
+name Merge2
+xpos -201
+ypos 235
+}
+Dot {
+name Dot1
+xpos -167
+ypos 278
+}
+set Nf1af9800 [stack 0]
+Dot {
+name Dot2
+xpos -167
+ypos 394
+}
+set Nf1af9c00 [stack 0]
+push $Nf0337c00
+Dot {
+name Dot5
+xpos -418
+ypos -165
+}
+Dot {
+name Dot7
+xpos -418
+ypos 571
+}
+Keymix {
+inputs 3
+bbox B
+name Keymix2
+xpos -201
+ypos 561
+}
+Text2 {
+font_size_toolbar 100
+font_width_toolbar 100
+font_height_toolbar 100
+output {rgba.red -rgba.green rgba.blue rgba.alpha}
+message "\[value shGet.in1]\n"
+old_message {
+{114 103 98 97 95 115 107 121 10}
+}
+old_expression_markers {
+{0 7}
+}
+box {0 0 {width} {height}}
+xjustify center
+yjustify bottom
+transforms {
+{0 2}
+}
+cursor_position 18
+font {{ Consolas : Regular : consola.ttf : 0 }}
+global_font_scale 0.5
+center {960 480}
+cursor_initialised true
+autofit_bbox false
+initial_cursor_position {
+{0 960}
+}
+group_animations {
+{0}
+imported:
+0
+selected:
+items:
+"root transform/"
+}
+animation_layers {
+{1 11 960 480 0 0 1 1 0 0 0 0}
+}
+name Text1
+xpos -9
+ypos 561
+}
+Text2 {
+font_size_toolbar 100
+font_width_toolbar 100
+font_height_toolbar 100
+output {rgba.red -rgba.green rgba.blue rgba.alpha}
+message "\[value shGet.in1]\n"
+old_message {
+{114 103 98 97 95 115 107 121 10}
+}
+old_expression_markers {
+{0 7}
+}
+box {0 0 {width} {height}}
+xjustify center
+transforms {
+{0 2}
+}
+cursor_position 18
+font {{ Consolas : Regular : consola.ttf : 0 }}
+global_font_scale 0.5
+center {960 480}
+cursor_initialised true
+autofit_bbox false
+initial_cursor_position {
+{0 960}
+}
+group_animations {
+{0}
+imported:
+0
+selected:
+items:
+"root transform/"
+}
+animation_layers {
+{1 11 960 480 0 0 1 1 0 0 0 0}
+}
+name Text2
+xpos 101
+ypos 561
+}
+push $Nf1ac8800
+push $Nf1af9c00
+push $Nf1af9800
+push $Nf1af9400
+push $Nf1af9000
+Merge2 {
+inputs 2
+operation from
+name Merge69
+xpos -6
+ypos -100
+}
+Merge2 {
+inputs 2
+operation plus
+name Merge74
+xpos 0
+ypos 274
+}
+push $Nf1af9000
+Shuffle2 {
+inputs 2
+fromInput1 {
+{1}
+B
+A
+}
+fromInput2 {
+{0}
+B
+A
+}
+in2 alpha
+mappings "4 rgba.red 0 0 rgba.red 0 0 rgba.green 0 1 rgba.green 0 1 rgba.blue 0 2 rgba.blue 0 2 rgba.alpha 1 0 rgba.alpha 0 3"
+name shSetRGB
+label "\[value in1]"
+xpos 110
+ypos 268
+}
+Shuffle2 {
+inputs 2
+fromInput1 {
+{1}
+B
+A
+}
+out1 {{{shGet.in1}}}
+fromInput2 {
+{0}
+B
+A
+}
+mappings "4 rgba.red 0 0 rgba_sky.red 0 0 rgba.green 0 1 rgba_sky.green 0 1 rgba.blue 0 2 rgba_sky.blue 0 2 black -1 -1 rgba_sky.alpha 0 3"
+name shSetLayer
+label "\[value in1]"
+xpos 110
+ypos 384
+}
+push $Nf1b10480
+Keymix {
+inputs 3
+bbox B
+name Keymix1
+xpos 267
+ypos 384
+}
+Switch {
+inputs 2
+which {{parent.show}}
+name swShowLayer
+xpos 267
+ypos 567
+}
+set Ne4c85900 [stack 0]
+push $Nf1af8800
+Dot {
+name Dot4
+xpos 393
+ypos 691
+}
+Dissolve {
+inputs 2
+channels rgb
+which 1
+name mix
+xpos 267
+ypos 687
+}
+Output {
+name Output1
+xpos 267
+ypos 752
+}
+push $Ne4c85900
+add_layer {rgba_sun rgba_sun.red rgba_sun.green rgba_sun.blue rgba_sun.alpha}
+Remove {
+operation keep
+channels rgba
+channels2 rgba_sun
+name Remove1
+xpos 450
+ypos 567
+}
+LayerContactSheet {
+name LayerContactSheet1
+xpos 450
+ypos 611
+}
+push $N1ab7b700
+Viewer {
+frame_range 1001-1115
+viewerProcess "sRGB (ACES)"
+monitorOutNDISenderName "Nuke - review_potes - Viewer1"
+name Viewer1
+xpos -2
+ypos 764
+}
+end_group

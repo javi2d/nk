@@ -1,0 +1,83 @@
+set cut_paste_input [stack 0]
+version 16.0 v6
+push $cut_paste_input
+Reformat {
+ type scale
+ scale {1.3 1.54}
+ name Reformat2
+ selected true
+ xpos 8343
+ ypos -437
+}
+Noise {
+ size 7.21
+ zoffset {{frame}}
+ gamma 1
+ center {960 480}
+ name Noise2
+ selected true
+ xpos 8343
+ ypos -390
+}
+Reformat {
+ resize none
+ pbb true
+ name Reformat3
+ selected true
+ xpos 8343
+ ypos -335
+}
+set Nd2798000 [stack 0]
+TimeOffset {
+ time_offset 100
+ time ""
+ name TimeOffset1
+ selected true
+ xpos 8280
+ ypos -242
+}
+set N7a458300 [stack 0]
+TimeOffset {
+ time_offset 100
+ time ""
+ name TimeOffset2
+ selected true
+ xpos 8191
+ ypos -242
+}
+push $N7a458300
+push $Nd2798000
+Copy {
+ inputs 2
+ from0 rgba.red
+ to0 rgba.green
+ bbox B
+ name Copy2
+ selected true
+ xpos 8331
+ ypos -202
+}
+Copy {
+ inputs 2
+ from0 rgba.red
+ to0 rgba.blue
+ bbox B
+ name Copy20
+ selected true
+ xpos 8331
+ ypos -135
+}
+Add {
+ value -0.5
+ name Add1
+ selected true
+ xpos 8331
+ ypos -79
+}
+Multiply {
+ value 2.95
+ name Multiply9
+ selected true
+ xpos 8331
+ ypos -26
+}

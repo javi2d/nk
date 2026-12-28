@@ -1,0 +1,225 @@
+set cut_paste_input [stack 0]
+push $cut_paste_input
+Group {
+name CC_Albedo
+tile_color 0x724775ff
+label "\[value note]"
+selected true
+xpos 4263
+ypos 1935
+addUserKnob {20 User l AlbedoCC}
+addUserKnob {1 note}
+addUserKnob {26 ""}
+addUserKnob {22 python_button l reset T "with nuke.thisNode():\n    n =  nuke.toNode('hs_albedo')\n    n.resetKnobsToDefault()\n    n\['outgray_panelDropped'].setValue( True )\n    n = nuke.toNode('hs_light')\n    n.resetKnobsToDefault()\n    n\['outgray_panelDropped'].setValue( True )    \n    nuke.toNode('g_luma').resetKnobsToDefault()\n    mix = nuke.toNode('mix')\n    mix\['which'].setValue(1)" +STARTLINE}
+addUserKnob {26 ""}
+addUserKnob {41 black l lift T g_luma.black}
+addUserKnob {41 add l offset T g_luma.add}
+addUserKnob {41 multiply T g_luma.multiply}
+addUserKnob {41 gamma T g_luma.gamma}
+addUserKnob {26 ""}
+addUserKnob {41 outgray l "albedo tint" T hs_albedo.outgray}
+addUserKnob {41 saturation l "albedo sat" T hs_albedo.saturation}
+addUserKnob {41 brightness l "albedo exp" T hs_albedo.brightness}
+addUserKnob {26 ""}
+addUserKnob {41 outgray_1 l "light tint" T hs_light.outgray}
+addUserKnob {41 saturation_1 l "light sat" T hs_light.saturation}
+addUserKnob {41 brightness_1 l "light exp" T hs_light.brightness}
+addUserKnob {26 ""}
+addUserKnob {41 which l mix T mix.which}
+}
+Input {
+ inputs 0
+ name mask
+ xpos 467
+ ypos 366
+ number 1
+}
+Input {
+ inputs 0
+ name img
+ xpos 248
+ ypos -42
+}
+set Nf118ba80 [stack 0]
+Dot {
+ name Dot3
+ xpos 34
+ ypos -38
+}
+set Nf0f69000 [stack 0]
+add_layer {shd_albedo_01 shd_albedo_01.red shd_albedo_01.green shd_albedo_01.blue}
+Shuffle2 {
+ fromInput1 {
+  {0}
+  B
+ }
+ in1 shd_albedo_01
+ fromInput2 {
+  {0}
+  B
+ }
+ mappings "4 shd_albedo_01.red 0 0 rgba.red 0 0 shd_albedo_01.green 0 1 rgba.green 0 1 shd_albedo_01.blue 0 2 rgba.blue 0 2 black -1 -1 rgba.alpha 0 3"
+ name shGet
+ label "\[value in1]"
+ xpos -434
+ ypos -48
+}
+Add {
+ channels rgba
+ value 1e-05
+ name Add4
+ xpos -434
+ ypos 43
+}
+set Nf152ef00 [stack 0]
+HueShift {
+ outgray_panelDropped true
+ name hs_albedo
+ xpos -434
+ ypos 168
+}
+Dot {
+ name Dot1
+ xpos -400
+ ypos 278
+}
+set Nf0f69400 [stack 0]
+Dot {
+ name Dot4
+ xpos -400
+ ypos 370
+}
+push $Nf0f69400
+push $Nf0f69000
+push $Nf152ef00
+Merge2 {
+ inputs 2
+ operation divide
+ name Merge69
+ xpos 0
+ ypos 43
+}
+set Nf1530d00 [stack 0]
+push $Nf1530d00
+Saturation {
+ saturation 0
+ mode Maximum
+ name Saturation1
+ xpos 0
+ ypos 104
+}
+set Nf1531200 [stack 0]
+Merge2 {
+ inputs 2
+ operation divide
+ name Merge1
+ xpos -142
+ ypos 104
+}
+HueShift {
+ outgray_panelDropped true
+ name hs_light
+ xpos -142
+ ypos 163
+}
+push $Nf1531200
+Grade {
+ name g_luma
+ xpos 0
+ ypos 162
+}
+Merge2 {
+ inputs 2
+ operation multiply
+ name Merge2
+ xpos 0
+ ypos 223
+}
+Merge2 {
+ inputs 2
+ operation multiply
+ name Merge74
+ xpos 0
+ ypos 274
+}
+push $Nf118ba80
+Shuffle2 {
+ inputs 2
+ fromInput1 {
+  {1}
+  B
+  A
+ }
+ fromInput2 {
+  {0}
+  B
+  A
+ }
+ in2 alpha
+ mappings "4 rgba.red 0 0 rgba.red 0 0 rgba.green 0 1 rgba.green 0 1 rgba.blue 0 2 rgba.blue 0 2 rgba.alpha 1 0 rgba.alpha 0 3"
+ name shSetRGB
+ label "\[value in1]"
+ xpos 120
+ ypos 268
+}
+Shuffle2 {
+ inputs 2
+ fromInput1 {
+  {1}
+  B
+  A
+ }
+ out1 shd_albedo_01
+ fromInput2 {
+  {0}
+  B
+  A
+ }
+ mappings "3 rgba.red 0 0 shd_albedo_01.red 0 0 rgba.green 0 1 shd_albedo_01.green 0 1 rgba.blue 0 2 shd_albedo_01.blue 0 2"
+ name shSetAlbedo
+ label "\[value in1]"
+ xpos 120
+ ypos 360
+}
+set Nf1ac6f00 [stack 0]
+push $Nf118ba80
+Keymix {
+ inputs 3
+ bbox B
+ name Keymix1
+ xpos 248
+ ypos 360
+}
+push $Nf1ac6f00
+Switch {
+ inputs 2
+ which {{"\[exists parent.input1]"}}
+ name sw_mask
+ xpos 248
+ ypos 449
+}
+push $Nf118ba80
+Dot {
+ name Dot5
+ xpos 400
+ ypos -38
+}
+Dot {
+ name Dot2
+ xpos 400
+ ypos 531
+}
+Dissolve {
+ inputs 2
+ channels rgb
+ which 1
+ name mix
+ xpos 248
+ ypos 527
+}
+Output {
+ name Output1
+ xpos 248
+ ypos 590
+}
+end_group

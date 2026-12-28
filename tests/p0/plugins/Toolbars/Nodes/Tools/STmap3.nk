@@ -1,0 +1,53 @@
+set cut_paste_input [stack 0]
+version 17.0 v3
+push $cut_paste_input
+Group {
+ name STmap1
+ selected true
+ xpos -217
+ ypos -132
+ addUserKnob {20 tool t cmd/STmap3}
+}
+ Input {
+  inputs 0
+  name dis
+  xpos -575
+  ypos -104
+  number 1
+ }
+ Input {
+  inputs 0
+  name img
+  xpos -280
+  ypos -187
+ }
+set N611a8880 [stack 0]
+ Expression {
+  expr0 (0.5+x)/width
+  expr1 (0.5+y)/height
+  name Expression3
+  xpos -426
+  ypos -187
+ }
+ Merge2 {
+  inputs 2
+  operation plus
+  name Merge1
+  xpos -426
+  ypos -104
+ }
+push $N611a8880
+ STMap {
+  inputs 2
+  channels rgba
+  uv rgb
+  name STMap5
+  xpos -280
+  ypos -31
+ }
+ Output {
+  name Output1
+  xpos -280
+  ypos 69
+ }
+end_group

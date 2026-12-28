@@ -1,0 +1,31 @@
+Gizmo {
+ addUserKnob {20 User}
+ addUserKnob {26 NK_TAG l "" +STARTLINE +DISABLED T tool3.cmd.py}
+ addUserKnob {41 size T Blur1.size}
+}
+ Input {
+  inputs 0
+  name Input1
+  xpos 0
+ }
+ Blur {
+  channels rgba
+  name Blur1
+  label "\[value size]"
+  xpos 0
+  ypos 80
+ }
+ Blur {
+  channels rgba
+  size {{"\[python nk.umod.blur2_value()]"}}
+  name Blur2
+  label "\[value size]"
+  xpos 0
+  ypos 182
+ }
+ Output {
+  name Output1
+  xpos 0
+  ypos 300
+ }
+end_group

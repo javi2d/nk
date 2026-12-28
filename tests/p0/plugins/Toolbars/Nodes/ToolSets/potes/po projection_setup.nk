@@ -1,0 +1,740 @@
+set cut_paste_input [stack 0]
+version 16.0 v6
+Camera4 {
+inputs 0
+import_enabled true
+file P:/POTES/product/PON/sequence/150/shot/0010/usd/PON_150_0010_cam_camera_0_N.usda
+import_prim_path /Cameras/cam_camera_0_N
+import_time_options 1
+read_frame 1004
+translate {{curve x900 -1418.237605 x1001 -1418.237605 x1002 -1417.950939 -1417.590358 -1417.156827 -1416.651312 -1416.07478 -1415.428195 -1414.712525 -1413.928735 -1413.07779 -1412.160658 -1411.178303 -1410.131692 -1409.021791 -1407.849566 -1406.615982 -1405.322005 -1403.968602 -1402.556739 -1401.087381 -1399.561494 -1397.980044 -1396.343997 -1394.65432 -1392.911978 -1391.117936 -1389.273161 -1387.37862 -1385.435277 -1383.444099 -1381.406051 -1379.3221 -1377.193211 -1375.020351 -1372.804486 -1370.546581 -1368.247602 -1365.908515 -1363.530286 -1361.113882 -1358.660267 -1356.170409 -1353.645272 -1351.085824 -1348.493029 -1345.867854 -1343.211264 -1340.524226 -1337.807706 -1335.062669 -1332.290081 -1329.490909 -1326.666118 -1323.816675 -1320.943544 -1318.047693 -1315.130087 -1312.191691 -1309.233473 -1306.256397 -1303.261431 -1300.249539 -1297.221687 -1294.178843 -1291.121971 -1288.052037 -1284.970008 -1281.876849 -1278.773526 -1275.661006 -1272.540254 -1269.412236 -1266.277918 -1263.138265 -1259.994245 -1256.846823 -1253.696965 -1250.545636 -1247.393803 -1244.242432 -1241.092488 -1237.944938 -1234.800747 -1231.660881 -1228.526307 -1225.39799 -1222.276896 -1219.163992 -1216.060242 -1212.966614 -1209.884072 -1206.813583 -1203.756113 -1200.712628 -1197.684094 -1194.671476 -1191.67574 -1188.697854 -1185.738781 -1182.799489 -1179.880944 -1176.98411 -1174.109955 -1171.259444 -1168.433543 -1165.633218 -1162.859435 -1160.11316 -1157.395358 -1154.706997 -1152.049041 -1149.422457 -1146.82821 -1144.267267 -1141.740593 -1139.249155 -1136.793918 -1134.375848 -1131.995912 -1129.655074 -1127.354302 -1125.094561 -1122.876816 -1120.702035 -1118.571182 -1116.485225 -1114.445127 -1112.451857 -1110.506379 -1108.60966 -1106.762665 -1104.96636 -1103.221712 -1101.529686 -1099.891249 -1098.307365 -1096.779002 -1095.307124 -1093.892699 -1092.536691 -1091.240068 -1090.003794 -1088.828836 -1087.716159 -1086.66673 -1085.681515 -1084.761479 -1083.907588 -1083.120809 -1082.402107 -1081.752449 -1081.154067 -1080.587939 -1080.053145 -1079.548765 -1079.07388 -1078.62757 -1078.208915 -1077.816996 -1077.450894 -1077.109688 -1076.792459 -1076.498287 -1076.226252 -1075.975436 -1075.744918 -1075.533779 -1075.341099 -1075.165958 -1075.007437 -1074.864617 -1074.736577 -1074.622397 -1074.521159 -1074.431943 -1074.353829 -1074.285897 -1074.227227 -1074.176901 -1074.133999 -1074.0976 -1074.06515 -1074.034666 -1074.006086 -1073.97935 -1073.954396 -1073.931162 -1073.909586 -1073.889608 -1073.871166 -1073.854199 -1073.838645 -1073.824442 -1073.81153 -1073.799846 -1073.78933 -1073.779919 -1073.771553 -1073.76417 -1073.757709 -1073.752108 -1073.747305 -1073.74324 -1073.739851 -1073.737076 -1073.734854 -1073.733123 -1073.731823 -1073.730891 -1073.730266 -1073.729888 -1073.729693 -1073.729621 -1073.729611 -1073.729601} {curve x900 150.6293768 x1001 150.6293768 x1002 150.6293768 150.6293768 150.6293768 150.6293768 150.6293768 150.6293768 150.6293768 150.6293768 150.6293768 150.6293768 150.6293768 150.6293768 150.6293768 150.6293768 150.6293768 150.6293768 150.6293768 150.6293768 150.6293768 150.6293768 150.6293768 150.6293768 150.6293768 150.6293768 150.6293768 150.6293768 150.6293768 150.6356688 150.6544165 150.6854278 150.7285104 150.7834721 150.8501206 150.9282638 151.0177093 151.1182651 151.2297388 151.3519383 151.4846713 151.6277455 151.7809688 151.9441489 152.1170936 152.2996107 152.491508 152.6925931 152.902674 153.1215583 153.3490539 153.5849684 153.8291098 154.0812857 154.341304 154.6089724 154.8840986 155.1664905 155.4559559 155.7523024 156.0553379 156.3648702 156.680707 157.0026561 157.3305253 157.6641223 158.0032549 158.3477309 158.6973581 159.0519443 159.4112971 159.7752244 160.143534 160.5160337 160.8925311 161.2728341 161.6567505 162.044088 162.4346544 162.8282575 163.224705 163.6238048 164.0253646 164.4291921 164.8350952 165.2428816 165.652359 166.0633354 166.4756184 166.8890158 167.3033354 167.7183849 168.1339722 168.549905 168.9659911 169.3820382 169.7978541 170.2132467 170.6280236 171.0419927 171.4549617 171.8667384 172.2771306 172.685946 173.0929924 173.4980777 173.9010094 174.3015956 174.6996438 175.0949619 175.4873577 175.8766389 176.2626134 176.6450888 177.0238729 177.3987736 177.7695986 178.1361556 178.4982526 178.8556971 179.208297 179.5558601 179.8981941 180.2351069 180.5664061 180.8918997 181.2113952 181.5247006 181.8316235 182.1319718 182.4255532 182.7121756 182.9916466 183.2637741 183.5283658 183.7852295 184.0341729 184.275004 184.5075303 184.7315597 184.9469 185.153359 185.3507443 185.5388639 185.7175254 185.8865367 186.0457054 186.1948395 186.3337466 186.4622345 186.580111 186.6871839 186.7860825 186.8796645 186.9680806 187.0514817 187.1300182 187.203841 187.2731008 187.3379481 187.3985338 187.4550085 187.5075229 187.5562277 187.6012736 187.6428113 187.6809914 187.7159648 187.747882 187.7768937 187.8031507 187.8268036 187.8480032 187.8669001 187.883645 187.8983887 187.9112817 187.9224748 187.9321188 187.9403642 187.9473618 187.9532623 187.9585023 187.963425 187.96804 187.9723574 187.9763871 187.980139 187.983623 187.9868491 187.9898271 187.9925671 187.9950788 187.9973723 187.9994574 188.0013441 188.0030423 188.0045619 188.0059128 188.007105 188.0081484 188.0090529 188.0098284 188.0104849 188.0110322 188.0114803 188.0118392 188.0121186 188.0123286 188.0124791 188.0125799 188.0126411 188.0126725 188.0126841 188.0126858 188.0126874} {curve x900 -6083.114435 x1001 -6083.114435 x1002 -6082.079576 -6080.920502 -6079.638877 -6078.236367 -6076.714637 -6075.075351 -6073.320175 -6071.450774 -6069.468813 -6067.375956 -6065.173869 -6062.864217 -6060.448665 -6057.928877 -6055.306519 -6052.583256 -6049.760753 -6046.840674 -6043.824685 -6040.714451 -6037.511637 -6034.217907 -6030.834928 -6027.364363 -6023.807877 -6020.167137 -6016.443806 -6012.63955 -6008.756034 -6004.794923 -6000.757882 -5996.646575 -5992.462668 -5988.207826 -5983.883714 -5979.491996 -5975.034339 -5970.512406 -5965.927863 -5961.282375 -5956.577607 -5951.815223 -5946.996889 -5942.124271 -5937.199032 -5932.222837 -5927.197353 -5922.124244 -5917.005174 -5911.841809 -5906.635814 -5901.388854 -5896.102594 -5890.778699 -5885.418834 -5880.024663 -5874.597852 -5869.140066 -5863.65297 -5858.138229 -5852.597508 -5847.032472 -5841.444786 -5835.836114 -5830.208122 -5824.562476 -5818.900839 -5813.224877 -5807.536255 -5801.836638 -5796.127691 -5790.411079 -5784.688466 -5778.961519 -5773.231901 -5767.501279 -5761.771316 -5756.043678 -5750.320031 -5744.602038 -5738.891365 -5733.189677 -5727.498639 -5721.819916 -5716.155173 -5710.506075 -5704.874286 -5699.261473 -5693.6693 -5688.099432 -5682.553533 -5677.03327 -5671.540307 -5666.076308 -5660.64294 -5655.241867 -5649.874753 -5644.543265 -5639.249066 -5633.993823 -5628.779199 -5623.606861 -5618.478472 -5613.395699 -5608.360206 -5603.373657 -5598.437719 -5593.554055 -5588.724332 -5583.950214 -5579.233365 -5574.575452 -5569.978139 -5565.443091 -5560.971973 -5556.566449 -5552.228186 -5547.958848 -5543.7601 -5539.633607 -5535.581035 -5531.604047 -5527.704309 -5523.883486 -5520.143244 -5516.485246 -5512.911159 -5509.422646 -5506.021374 -5502.709007 -5499.48721 -5496.357647 -5493.321986 -5490.381889 -5487.539022 -5484.79505 -5482.151639 -5479.610452 -5477.173156 -5474.841415 -5472.616893 -5470.501257 -5468.496171 -5466.603301 -5464.82431 -5463.160864 -5461.614629 -5460.187269 -5458.880449 -5457.695834 -5456.600141 -5455.558085 -5454.568328 -5453.629533 -5452.740361 -5451.899474 -5451.105535 -5450.357205 -5449.653147 -5448.992023 -5448.372495 -5447.793224 -5447.252874 -5446.750105 -5446.283581 -5445.851963 -5445.453913 -5445.088093 -5444.753166 -5444.447794 -5444.170638 -5443.920361 -5443.695625 -5443.495091 -5443.317423 -5443.161281 -5443.025329 -5442.908228 -5442.80864 -5442.725228 -5442.65173 -5442.582685 -5442.517954 -5442.457398 -5442.400877 -5442.348252 -5442.299385 -5442.254136 -5442.212366 -5442.173936 -5442.138706 -5442.106537 -5442.077291 -5442.050828 -5442.027009 -5442.005695 -5441.986747 -5441.970025 -5441.95539 -5441.942704 -5441.931826 -5441.922619 -5441.914942 -5441.908657 -5441.903624 -5441.899704 -5441.896759 -5441.894648 -5441.893234 -5441.892375 -5441.891935 -5441.891772 -5441.891749 -5441.891726}}
+rotate {{curve x900 0.6589362963 x1001 0.6589362963 x1002 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963 0.6589362963} {curve x900 124.89071 x1001 124.89071 x1002 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071 124.89071} {curve x900 0.07366684186 x1001 0.07366684186 x1002 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186 0.07366684186}}
+scaling {{curve x900 1 x1001 1 x1002 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1} {curve x900 1 x1001 1 x1002 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1} {curve x900 1 x1001 1 x1002 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1}}
+output_matrix_options 1
+focal {{curve 32}}
+haperture {{curve 35.9917984}}
+vaperture {{curve 17.9958992}}
+near {{curve 10}}
+far {{curve 5000000}}
+win_translate {{curve 0} {curve 0}}
+shutter 0
+focal_point {{curve x900 108.5271606 x1001 108.5271606 x1002 108.7324829 109.3285751 110.2856979 111.5740891 113.1639862 115.0256424 117.1292877 119.4451599 121.9435196 124.5945892 127.3686218 130.2358551 133.1665344 136.1308899 139.0991821 142.0416412 144.9284973 147.730011 150.4164124 152.9579468 155.4419098 157.97258 160.5457611 163.1572723 165.8028564 168.4783325 171.1794891 173.9020844 176.6419373 179.3948364 182.1565552 184.9228973 187.6896667 190.4526062 193.20755 195.9502563 198.6765289 201.3821411 204.062912 206.7146149 209.3330383 211.9139709 214.4532013 216.9465027 219.3897095 221.7785645 224.1088867 226.4211121 228.757019 231.1143494 233.49086 235.8843231 238.29245 240.7129974 243.1437531 245.582428 248.0267944 250.4745636 252.9235382 255.37146 257.81604 260.2550659 262.6862793 265.1074524 267.5162964 269.910553 272.2880249 274.6464233 276.9835205 279.2970581 281.5847473 283.8444214 286.0737915 288.2705688 290.4325562 292.5574951 294.6430969 296.6871643 298.6874084 300.6416321 302.5475159 304.4028625 306.2054138 307.9529114 309.6430664 311.2737122 312.8425293 314.3473206 315.7857971 317.1557312 318.4548645 319.6809082 320.8317261 321.8759766 322.7899475 323.5822144 324.2615356 324.8365784 325.315979 325.7084961 326.0227966 326.2675781 326.4515381 326.583313 326.6717224 326.7252808 326.7528076 326.76297 326.7644043 325.9363403 323.5510559 319.756897 314.7020874 308.5350037 301.4039001 293.4571228 284.8429565 275.7097168 266.205719 256.479248 246.6786346 236.9521637 227.4481506 218.3149261 209.7007599 201.7539825 194.622879 188.4557953 183.4009857 179.6067963 177.2215424 176.3934937}}
+fstop {{curve 550}}
+name Camera6
+selected true
+xpos 2897
+ypos -5275
+}
+set N928cd400 [stack 0]
+Dot {
+inputs 0
+name Dot260
+selected true
+xpos 3645
+ypos -5650
+}
+NoOp {
+name NoOp7
+selected true
+xpos 3623
+ypos -5449
+}
+set N59dc8400 [stack 0]
+push $cut_paste_input
+PostageStamp {
+name Stamp45
+help "Stamps by Adrian Pueyo and Alexey Kuchinski.\nUpdated May 18 2021"
+onCreate "if nuke.GUI:\n    try:\n        import stamps; stamps.wiredOnCreate()\n    except:\n        pass\n"
+knobChanged "import stamps; stamps.wiredKnobChanged()"
+autolabel "nuke.thisNode().knob(\"title\").value()"
+tile_color 0x1000001
+note_font "Verdana Bold"
+note_font_size 40
+note_font_color 0xff0000ff
+selected true
+xpos 3073
+ypos -5693
+hide_input true
+addUserKnob {20 wired_tab l "Wired Stamp"}
+addUserKnob {26 identifier -STARTLINE +HIDDEN T wired}
+addUserKnob {3 lockCallbacks l "" +STARTLINE +HIDDEN}
+addUserKnob {6 toReconnect -STARTLINE +HIDDEN}
+addUserKnob {1 title l Title: t "Displayed name on the Node Graph for this Stamp and its Anchor.\nIMPORTANT: This is only for display purposes, and is different from the real/internal name of the Stamps."}
+title set
+addUserKnob {26 prev_title l "" +STARTLINE +HIDDEN T set}
+addUserKnob {26 tags l Tags: t "Tags of this stamp's Anchor, for information purpose only.\nClick \"show anchor\" to change them." T <i>2D</i>}
+addUserKnob {26 backdrops l Backdrops: t "Labels of backdrop nodes which contain this stamp's Anchor." T <i>CG,SKY</i>}
+addUserKnob {26 line1 l "" +STARTLINE}
+addUserKnob {6 postageStamp_show l "postage stamp" t "Enable the postage stamp thumbnail in this node.\nYou're seeing this because the class of this node includes the postage_stamp knob." +STARTLINE}
+addUserKnob {26 anchor_label l Anchor: T " "}
+addUserKnob {22 show_anchor l " show anchor " t "Show the properties panel for this Stamp's Anchor." -STARTLINE T stamps.wiredShowAnchor()}
+addUserKnob {22 zoom_anchor l "zoom anchor" t "Navigate to this Stamp's Anchor on the Node Graph." -STARTLINE T stamps.wiredZoomAnchor()}
+addUserKnob {26 stamps_label l Stamps: T " "}
+addUserKnob {22 zoomNext l " zoom next " t "Navigate to this Stamp's next sibling on the Node Graph." -STARTLINE T stamps.wiredZoomNext()}
+addUserKnob {22 selectSimilar l " select similar " t "Select all similar Stamps to this one on the Node Graph." -STARTLINE T stamps.wiredSelectSimilar()}
+addUserKnob {26 space_1 l "" +STARTLINE T " "}
+addUserKnob {26 reconnect_label l Reconnect: t "Reconnect by the stored Anchor name." T " "}
+addUserKnob {22 reconnect_this l this t "Reconnect this Stamp to its Anchor, by its stored Anchor name." -STARTLINE T "n = nuke.thisNode()\ntry:\n    n.setInput(0,nuke.toNode(n.knob(\"anchor\").value()))\nexcept:\n    nuke.message(\"Unable to reconnect.\")\ntry:\n    import stamps\n    stamps.wiredGetStyle(n)\nexcept:\n    pass\n"}
+addUserKnob {22 reconnect_similar l similar t "Reconnect this Stamp and similar ones to their Anchor, by their stored anchor name." -STARTLINE T stamps.wiredReconnectSimilar()}
+addUserKnob {22 reconnect_all l all t "Reconnect all the Stamps to their Anchors, by their stored anchor names." -STARTLINE T stamps.wiredReconnectAll()}
+addUserKnob {26 space_2 l "" +STARTLINE T " "}
+addUserKnob {20 advanced_reconnection l "Advanced Reconnection" n 2}
+addUserKnob {26 reconnect_by_title_label l "<font color=gold>By Title:" t "Reconnect by searching for a matching title." T " "}
+addUserKnob {22 reconnect_by_title_this l this t "Look for an Anchor that shares this Stamp's title, and connect this Stamp to it.\nIMPORTANT: Use this carefully, and only when the normal reconnection doesn't work." -STARTLINE T stamps.wiredReconnectByTitle()}
+addUserKnob {22 reconnect_by_title_similar l similar t "Look for an Anchor that shares this Stamp's title, and connect this Stamp and similar ones to it.\nIMPORTANT: Use this carefully, and only when the normal reconnection doesn't work." -STARTLINE T stamps.wiredReconnectByTitleSimilar()}
+addUserKnob {22 reconnect_by_title_selected l selected t "For each Stamp selected, look for an Anchor that shares its title, and connect to it.\nIMPORTANT: Use this carefully, and only when the normal reconnection doesn't work." -STARTLINE T stamps.wiredReconnectByTitleSelected()}
+addUserKnob {26 reconnect_by_selection_label l "<font color=orangered>By Selection:" t "Force reconnect to a selected Anchor." T " "}
+addUserKnob {22 reconnect_by_selection_this l this t "Force reconnect this Stamp to a selected Anchor, whatever its name or title.\nIMPORTANT: Use this carefully, and only when the normal reconnection doesn't work." -STARTLINE T stamps.wiredReconnectBySelection()}
+addUserKnob {22 reconnect_by_selection_similar l similar t "Force reconnect this Stamp and similar ones to a selected Anchor, whatever its name or title.\nIMPORTANT: Use this carefully, and only when the normal reconnection doesn't work." -STARTLINE T stamps.wiredReconnectBySelectionSimilar()}
+addUserKnob {22 reconnect_by_selection_selected l selected t "Force reconnect all selected Stamps to an also selected Anchor, whatever its name or title.\nIMPORTANT: Use this carefully, and only when the normal reconnection doesn't work." -STARTLINE T stamps.wiredReconnectBySelectionSelected()}
+addUserKnob {1 anchor l Anchor}
+anchor Anchor_f359c1e1
+addUserKnob {6 auto_reconnect_by_title l "<font color=#ED9977>&nbsp; auto-reconnect by title" t "When creating this stamp again (like on copy-paste), auto-reconnect it by title instead of doing it by the saved anchor's name, and auto-turn this off immediately.\nIMPORTANT: Should be off by default. Only use this for setting up templates." +STARTLINE}
+addUserKnob {26 line2 l "" +STARTLINE}
+addUserKnob {22 buttonHelp l Help -STARTLINE T stamps.showHelp()}
+addUserKnob {26 version l " " t "Stamps by Adrian Pueyo and Alexey Kuchinski.\nUpdated May 18 2021." -STARTLINE T "<a href=\"http://www.nukepedia.com/gizmos/other/stamps\" style=\"color:#666;text-decoration: none;\"><span style=\"color:#666\"> <big>Stamps v1.1</big></b></a>"}
+}
+NoOp {
+name NoOp8
+selected true
+xpos 3073
+ypos -5528
+}
+set N59dc8000 [stack 0]
+Unpremult {
+channels all
+name Unpremult14
+selected true
+xpos 3226
+ypos -5534
+}
+Shuffle2 {
+inputs 2
+fromInput1 {
+{1}
+B
+A
+}
+fromInput2 {
+{0}
+B
+A
+}
+name Shuffle4
+label "\[value in1]"
+selected true
+xpos 3226
+ypos -5455
+}
+set N928cca00 [stack 0]
+push 0
+add_layer {P P.red P.green P.blue P.alpha P.X P.Y P.Z P.x pw.g pw.b P.y P.z P.X P.Y P.Z P.R P.G P.B pw.alpha pw.r N.red N.green N.blue P.other}
+add_layer {N N.red N.green N.blue N.alpha}
+GeoPoints {
+inputs 3
+P_channel P
+N_channel N
+name GeoPoints6
+selected true
+xpos 2887
+ypos -5449
+}
+push $N59dc8400
+Dot {
+name Dot266
+selected true
+xpos 3645
+ypos -4706
+}
+set N6770c800 [stack 0]
+Invert {
+name Invert23
+selected true
+xpos 3623
+ypos -4629
+}
+Grade {
+channels rgba
+multiply 4
+gamma 1.8
+name Grade22
+selected true
+xpos 3623
+ypos -4575
+}
+push $N59dc8000
+Dot {
+name Dot261
+selected true
+xpos 3095
+ypos -5001
+}
+set N8996dc00 [stack 0]
+Invert {
+name Invert17
+selected true
+xpos 2967
+ypos -4933
+}
+Grade {
+channels rgba
+gamma 5
+name Grade20
+selected true
+xpos 3068
+ypos -4927
+}
+push $N8996dc00
+push $N928cd400
+push $N928cca00
+NoOp {
+name NoOp39
+selected true
+xpos 3226
+ypos -5374
+}
+Group {
+inputs 2
+name Pos2UV6
+tile_color 0x12478cff
+label "\[value ff] - \[value i]x : (\[value f])\nCONECTAR LA CAMARA DIRECTAMENTE"
+selected true
+xpos 3226
+ypos -5268
+disable_group_view true
+addUserKnob {20 Puv l "P to UV"}
+addUserKnob {20 group l "Layer Selection" n 1}
+group 0
+addUserKnob {41 shuffle l "" +STARTLINE T Shuffle2.shuffle}
+addUserKnob {20 endGroup n -1}
+addUserKnob {26 ""}
+addUserKnob {3 ff}
+ff 1001
+addUserKnob {3 i}
+i 4
+addUserKnob {26 ""}
+addUserKnob {3 f}
+f {{"i == 0 ? ff : ff + floor( (frame-ff)/i )*i"}}
+addUserKnob {26 ""}
+addUserKnob {41 which l mode T switch_mode.which}
+}
+FrameHold {
+inputs 0
+firstFrame {{parent.f}}
+name FrameHold4
+xpos -322
+ypos 328
+}
+Input {
+inputs 0
+name img
+xpos -446
+ypos -236
+}
+set N58bc400 [stack 0]
+Shuffle2 {
+fromInput1 {
+{0}
+B
+}
+in1 P
+fromInput2 {
+{0}
+B
+}
+mappings "4 P.red 0 0 rgba.red 0 0 P.green 0 1 rgba.green 0 1 P.blue 0 2 rgba.blue 0 2 P.alpha 0 3 rgba.alpha 0 3"
+name Shuffle2
+xpos -626
+ypos -236
+}
+set Nb6894a00 [stack 0]
+Remove {
+operation keep
+channels rgb
+name Remove2
+xpos -626
+ypos -191
+}
+Multiply {
+value 100
+name Multiply1
+xpos -626
+ypos -139
+}
+Dot {
+name Dot4
+xpos -604
+ypos -50
+}
+set Na0e7e800 [stack 0]
+BlinkScript {
+isBaked true
+recompileCount 8
+ProgramGroup 1
+KernelDescription "3 \"WorldToScreen\" iterate pixelWise efbcbdbe26ff6158e081206aa31a8cbf596136e1777d268c0df4af5d5bb29cdc 2 \"src\" Read Point \"dst\" Write Point 6 \"camRot\" Float 9 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA \"camPos\" Float 3 AAAAAAAAAAAAAAAAAAAAAA== \"focal\" Float 1 AAAAAA== \"haperture\" Float 1 AAAAAA== \"vaperture\" Float 1 AAAAAA== \"aspect\" Float 1 AAAAAA== 6 \"camRot\" 9 1 Default \"camPos\" 3 1 Default \"focal\" 1 1 Default \"haperture\" 1 1 Default \"vaperture\" 1 1 Default \"aspect\" 1 1 Default 0"
+kernelSource "kernel WorldToScreen : ImageComputationKernel<ePixelWise>\n\{\n    Image<eRead, eAccessPoint> src;\n    Image<eWrite> dst;\n\n    param:\n        float3x3 camRot;\n\n        float3 camPos;\n\n        float focal;\n        float haperture;\n        float vaperture;\n\n        float aspect;\n\n    void process()\n    \{\n        float3 P = float3(src().x, src().y, src().z);\n\n        //----------------------------------\n        // World -> Camera\n        //----------------------------------\n\n        float3 p = P - camPos;\n\n        // Equivalente al ColorMatrix invert\n        float3 cam;\n\n        cam.x = dot(p, float3(camRot\[0]\[0], camRot\[1]\[0], camRot\[2]\[0]));\n        cam.y = dot(p, float3(camRot\[0]\[1], camRot\[1]\[1], camRot\[2]\[1]));\n        cam.z = dot(p, float3(camRot\[0]\[2], camRot\[1]\[2], camRot\[2]\[2]));\n\n        //----------------------------------\n        // FixAlembic\n        //----------------------------------\n\n        cam.x *= aspect;\n        cam.y *= aspect / (haperture / vaperture);\n\n        //----------------------------------\n        // Projection\n        //----------------------------------\n\n        float u =\n            (cam.x / -cam.z) *\n            (focal / haperture) *\n            (1.0f / aspect) +\n            0.5f;\n\n        float v =\n            (cam.y / -cam.z) *\n            (focal / vaperture) +\n            0.5f;\n\n        dst() = float4(\n            u,\n            v,\n            cam.z,\n            cam.z < 0.0f ? 1.0f : 0.0f\n        );\n    \}\n\};"
+rebuild ""
+group_WorldToScreen_camRot 1
+WorldToScreen_camRot {
+
+    {{CamAxis.world_matrix.0(parent.f)} {CamAxis.world_matrix.1(parent.f)} {CamAxis.world_matrix.2(parent.f)}}
+    {{CamAxis.world_matrix.4(parent.f)} {CamAxis.world_matrix.5(parent.f)} {CamAxis.world_matrix.6(parent.f)}}
+    {{CamAxis.world_matrix.8(parent.f)} {CamAxis.world_matrix.9(parent.f)} {CamAxis.world_matrix.10(parent.f)}}
+}
+WorldToScreen_camPos {{CamAxis.world_matrix.3(parent.f)} {CamAxis.world_matrix.7(parent.f)} {CamAxis.world_matrix.11(parent.f)}}
+WorldToScreen_focal {{CamAxis.focal_step}}
+WorldToScreen_haperture {{CamAxis.haperture_step}}
+WorldToScreen_vaperture {{CamAxis.vaperture_step}}
+WorldToScreen_aspect {{"width / height"}}
+rebuild_finalise ""
+name BlinkScript1
+xpos -626
+ypos 59
+}
+push $Na0e7e800
+Add {
+value {{-CamAxis.world_matrix.3(parent.f)} {-CamAxis.world_matrix.7(parent.f)} {-CamAxis.world_matrix.11(parent.f)} 0}
+value_panelDropped true
+name Add2
+xpos -517
+ypos -48
+}
+ColorMatrix {
+matrix {
+
+    {{CamAxis.world_matrix.0(parent.f) i} {parent.CamAxis.world_matrix.1(parent.f) i} {parent.CamAxis.world_matrix.2(parent.f) i}}
+    {{parent.CamAxis.world_matrix.4(parent.f) i} {parent.CamAxis.world_matrix.5(parent.f) i} {parent.CamAxis.world_matrix.6(parent.f) i}}
+    {{parent.CamAxis.world_matrix.8(parent.f) i} {parent.CamAxis.world_matrix.9(parent.f) i} {parent.CamAxis.world_matrix.10(parent.f) i}}
+}
+invert true
+name ColorMatrix2
+xpos -517
+ypos -2
+}
+Expression {
+temp_name0 f
+temp_expr0 CamAxis.focal_step
+temp_name1 ha
+temp_expr1 CamAxis.haperture_step
+temp_name2 va
+temp_expr2 CamAxis.vaperture_step
+temp_name3 aspect
+temp_expr3 "width / height"
+expr0 r*aspect
+expr1 "g*aspect/(ha/va )"
+expr2 b
+channel3 {none none none -rgba.alpha}
+expr3 0
+name FixAlembic2
+xpos -517
+ypos 41
+}
+Expression {
+temp_name0 f
+temp_expr0 CamAxis.focal_step
+temp_name1 ha
+temp_expr1 CamAxis.haperture_step
+temp_name2 va
+temp_expr2 CamAxis.vaperture_step
+temp_name3 aspect
+temp_expr3 "width / height"
+expr0 "(r / -b) * (f / ha) * (1 / aspect) + 0.5"
+expr1 "(g / -b) * (f / va) + 0.5"
+expr2 b
+channel3 {none none none -rgba.alpha}
+expr3 "b < 0 ? 1 : 0"
+name ProjectToScreen3
+xpos -517
+ypos 80
+}
+Switch {
+inputs 2
+which 1
+name switch_mode
+xpos -626
+ypos 147
+}
+set Cb0553e00 [stack 0]
+NoOp {
+name NoOp1
+xpos -626
+ypos 208
+}
+set Nf620e400 [stack 0]
+Dot {
+name Dot2
+xpos -604
+ypos 305
+}
+set N7c3d7400 [stack 0]
+push $Nf620e400
+Shuffle2 {
+fromInput1 {
+{0}
+B
+}
+fromInput2 {
+{0}
+B
+}
+mappings "4 rgba.blue 0 2 rgba.red 0 0 rgba.blue 0 2 rgba.green 0 1 rgba.blue 0 2 rgba.blue 0 2 rgba.blue 0 2 rgba.alpha 0 3"
+name zcam
+xpos -982
+ypos 208
+}
+set Nb0553900 [stack 0]
+FrameHold {
+firstFrame {{parent.ff}}
+increment {{parent.i}}
+name FrameHold2
+xpos -865
+ypos 249
+}
+STMap {
+inputs 2
+channels rgba
+uv rgb
+name STMap3
+xpos -865
+ypos 313
+}
+push $Na0e7e800
+Dot {
+name Dot3
+xpos -1089
+ypos -50
+}
+set N7c3d7000 [stack 0]
+BlinkScript {
+isBaked true
+recompileCount 5
+ProgramGroup 1
+KernelDescription "3 \"WorldToScreen\" iterate pixelWise efbcbdbe26ff6158e081206aa31a8cbf596136e1777d268c0df4af5d5bb29cdc 2 \"src\" Read Point \"dst\" Write Point 6 \"camRot\" Float 9 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA \"camPos\" Float 3 AAAAAAAAAAAAAAAAAAAAAA== \"focal\" Float 1 AAAAAA== \"haperture\" Float 1 AAAAAA== \"vaperture\" Float 1 AAAAAA== \"aspect\" Float 1 AAAAAA== 6 \"camRot\" 9 1 Default \"camPos\" 3 1 Default \"focal\" 1 1 Default \"haperture\" 1 1 Default \"vaperture\" 1 1 Default \"aspect\" 1 1 Default 0"
+kernelSource "kernel WorldToScreen : ImageComputationKernel<ePixelWise>\n\{\n    Image<eRead, eAccessPoint> src;\n    Image<eWrite> dst;\n\n    param:\n        float3x3 camRot;\n\n        float3 camPos;\n\n        float focal;\n        float haperture;\n        float vaperture;\n\n        float aspect;\n\n    void process()\n    \{\n        float3 P = float3(src().x, src().y, src().z);\n\n        //----------------------------------\n        // World -> Camera\n        //----------------------------------\n\n        float3 p = P - camPos;\n\n        // Equivalente al ColorMatrix invert\n        float3 cam;\n\n        cam.x = dot(p, float3(camRot\[0]\[0], camRot\[1]\[0], camRot\[2]\[0]));\n        cam.y = dot(p, float3(camRot\[0]\[1], camRot\[1]\[1], camRot\[2]\[1]));\n        cam.z = dot(p, float3(camRot\[0]\[2], camRot\[1]\[2], camRot\[2]\[2]));\n\n        //----------------------------------\n        // FixAlembic\n        //----------------------------------\n\n        cam.x *= aspect;\n        cam.y *= aspect / (haperture / vaperture);\n\n        //----------------------------------\n        // Projection\n        //----------------------------------\n\n        float u =\n            (cam.x / -cam.z) *\n            (focal / haperture) *\n            (1.0f / aspect) +\n            0.5f;\n\n        float v =\n            (cam.y / -cam.z) *\n            (focal / vaperture) +\n            0.5f;\n\n        dst() = float4(\n            u,\n            v,\n            cam.z,\n            cam.z < 0.0f ? 1.0f : 0.0f\n        );\n    \}\n\};"
+rebuild ""
+group_WorldToScreen_camRot 1
+WorldToScreen_camRot {
+
+    {{CamAxis.world_matrix.0} {CamAxis.world_matrix.1} {CamAxis.world_matrix.2}}
+    {{CamAxis.world_matrix.4} {CamAxis.world_matrix.5} {CamAxis.world_matrix.6}}
+    {{CamAxis.world_matrix.8} {CamAxis.world_matrix.9} {CamAxis.world_matrix.10}}
+}
+WorldToScreen_camPos {{CamAxis.world_matrix.3} {CamAxis.world_matrix.7} {CamAxis.world_matrix.11}}
+WorldToScreen_focal {{CamAxis.focal_step}}
+WorldToScreen_haperture {{CamAxis.haperture_step}}
+WorldToScreen_vaperture {{CamAxis.vaperture_step}}
+WorldToScreen_aspect {{"width / height"}}
+rebuild_finalise ""
+name BlinkScript2
+xpos -1111
+ypos 81
+}
+push $N7c3d7000
+Add {
+value {{-CamAxis.world_matrix.3 i} {-CamAxis.world_matrix.7 i} {-CamAxis.world_matrix.11} 0}
+value_panelDropped true
+name Add1
+xpos -1255
+ypos -33
+}
+ColorMatrix {
+matrix {
+
+    {{parent.CamAxis.world_matrix.0} {parent.CamAxis.world_matrix.1} {parent.CamAxis.world_matrix.2}}
+    {{parent.CamAxis.world_matrix.4} {parent.CamAxis.world_matrix.5} {parent.CamAxis.world_matrix.6}}
+    {{parent.CamAxis.world_matrix.8} {parent.CamAxis.world_matrix.9} {parent.CamAxis.world_matrix.10}}
+}
+invert true
+name ColorMatrix3
+xpos -1255
+ypos 26
+}
+Expression {
+temp_name0 f
+temp_expr0 parent.CamAxis.focal
+temp_name1 ha
+temp_expr1 parent.CamAxis.haperture
+temp_name2 va
+temp_expr2 parent.CamAxis.vaperture
+temp_name3 aspect
+temp_expr3 "width / height"
+expr0 r*aspect
+expr1 "g*aspect/(ha/va )"
+expr2 b
+expr3 0
+name FixAlembic1
+xpos -1255
+ypos 62
+}
+Expression {
+temp_name0 f
+temp_expr0 parent.CamAxis.focal
+temp_name1 ha
+temp_expr1 parent.CamAxis.haperture
+temp_name2 va
+temp_expr2 parent.CamAxis.vaperture
+temp_name3 aspect
+temp_expr3 "width / height"
+expr0 "(r / -b) * (f / ha) * (1 / aspect) + 0.5"
+expr1 "(g / -b) * (f / va) + 0.5"
+expr2 b
+expr3 "b < 0 ? 1 : 0"
+name ProjectToScreen1
+xpos -1255
+ypos 104
+}
+clone $Cb0553e00 {
+inputs 2
+xpos -1111
+ypos 151
+selected false
+}
+Shuffle2 {
+fromInput1 {
+{0}
+B
+}
+fromInput2 {
+{0}
+B
+}
+mappings "4 rgba.blue 0 2 rgba.red 0 0 rgba.blue 0 2 rgba.green 0 1 rgba.blue 0 2 rgba.blue 0 2 rgba.blue 0 2 rgba.alpha 0 3"
+name zcam_
+xpos -1111
+ypos 208
+}
+set Nb4614a00 [stack 0]
+Merge2 {
+inputs 2
+operation minus
+name Merge2
+xpos -1006
+ypos 313
+}
+push $Nb4614a00
+push $Nb0553900
+Merge2 {
+inputs 2
+operation minus
+name Merge4
+xpos -1111
+ypos 314
+}
+Merge2 {
+inputs 2
+operation minus
+name Merge5
+xpos -1111
+ypos 431
+}
+Invert {
+name Invert1
+xpos -930
+ypos 425
+disable true
+}
+push $N7c3d7400
+Copy {
+inputs 2
+from0 rgba.red
+to0 rgba.blue
+name Copy1
+xpos -626
+ypos 425
+}
+push $N58bc400
+FrameHold {
+firstFrame {{parent.ff}}
+increment {{parent.i}}
+name FrameHold3
+xpos -446
+ypos 351
+}
+add_layer {stmap stmap.red stmap.green stmap.blue}
+Shuffle2 {
+inputs 2
+fromInput1 {
+{1}
+B
+A
+}
+in1 rgb
+out1 stmap
+fromInput2 {
+{0}
+B
+A
+}
+mappings "3 rgba.red 0 0 stmap.red 0 0 rgba.green 0 1 stmap.green 0 1 rgba.blue 0 2 stmap.blue 0 2"
+name Shuffle1
+xpos -446
+ypos 431
+}
+Output {
+name Output1
+xpos -446
+ypos 500
+}
+Input {
+inputs 0
+name cam
+xpos -895
+ypos -245
+number 1
+}
+Axis4 {
+local_xform_options 0
+output_matrix_options 1
+name CamAxis
+xpos -885
+ypos -157
+addUserKnob {20 CamParams l "Cam Params"}
+addUserKnob {7 focal}
+focal {{"\[value parent.input1.focal]"}}
+addUserKnob {7 haperture}
+haperture {{"\[value parent.input1.haperture]"}}
+addUserKnob {7 vaperture}
+vaperture {{"\[value parent.input1.vaperture]"}}
+addUserKnob {26 ""}
+addUserKnob {7 focal_step}
+focal_step {{focal(parent.f)}}
+addUserKnob {7 haperture_step}
+haperture_step {{haperture(parent.f)}}
+addUserKnob {7 vaperture_step}
+vaperture_step {{vaperture(parent.f)}}
+}
+push $Nb6894a00
+Grade {
+blackpoint {0 0.008300974034 0 0}
+name Grade2
+xpos -760
+ypos -198
+}
+push $Nb0553900
+FrameHold {
+firstFrame {{parent.f}}
+name FrameHold1
+xpos -890
+ypos 115
+}
+end_group
+set N3a3a000 [stack 0]
+Shuffle2 {
+fromInput1 {
+{0}
+B
+}
+in1 stmap
+fromInput2 {
+{0}
+B
+}
+mappings "4 stmap.red 0 0 rgba.red 0 0 stmap.green 0 1 rgba.green 0 1 black -1 -1 rgba.blue 0 2 black -1 -1 rgba.alpha 0 3"
+name Shuffle81
+label "\[value in1]"
+selected true
+xpos 3226
+ypos -5125
+}
+set Nb4c8c500 [stack 0]
+push $N3a3a000
+NoOp {
+name NoOp42
+selected true
+xpos 3486
+ypos -5255
+}
+STMap {
+inputs 2
+channels rgba
+uv rgb
+name STMap12
+selected true
+xpos 3486
+ypos -5119
+}
+set Nb4c8c000 [stack 0]
+Merge2 {
+inputs 2
+operation mask
+name Merge103
+selected true
+xpos 3486
+ypos -4993
+}
+Median {
+inputs 1+1
+channels rgba
+ignore_top_line false
+name Median16
+selected true
+xpos 3486
+ypos -4927
+}
+set N1a8f9700 [stack 0]
+push $Nb4c8c500
+Shuffle2 {
+fromInput1 {
+{0}
+B
+}
+in1 stmap
+fromInput2 {
+{0}
+B
+}
+mappings "4 stmap.blue 0 2 rgba.red 0 0 stmap.blue 0 2 rgba.green 0 1 stmap.blue 0 2 rgba.blue 0 2 stmap.blue 0 2 rgba.alpha 0 3"
+name Shuffle80
+label "\[value in1]"
+selected true
+xpos 3226
+ypos -4873
+}
+Clamp {
+name Clamp5
+selected true
+xpos 3226
+ypos -4799
+}
+Blur {
+size 6
+name Blur17
+label "Size: \[value size]"
+selected true
+xpos 3226
+ypos -4761
+}
+Grade {
+channels rgba
+multiply 2.2
+gamma 4
+name Grade15
+selected true
+xpos 3226
+ypos -4698
+}
+push $N6770c800
+push $N1a8f9700
+Keymix {
+inputs 3
+bbox B
+name Keymix13
+selected true
+xpos 3383
+ypos -4704
+}
+Keymix {
+inputs 3
+bbox B
+name Keymix15
+selected true
+xpos 3486
+ypos -4521
+}
+push $Nb4c8c000
+NoOp {
+name NoOp43
+selected true
+xpos 3734
+ypos -5119
+}

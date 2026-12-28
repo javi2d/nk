@@ -1,0 +1,46 @@
+#! C:/Program Files/Nuke9.0v8/nuke-9.0.8.dll -nx
+version 9.0 v8
+Gizmo {
+ inputs 2
+}
+ Input {
+  inputs 0
+  name c
+  xpos 131
+  ypos -37
+  number 1
+ }
+ PostageStamp {
+  name PostageStamp1
+  xpos 131
+  ypos 94
+  postage_stamp true
+ }
+ Input {
+  inputs 0
+  name img
+  xpos 0
+  ypos -34
+ }
+ Saturation {
+  saturation 0
+  mode Maximum
+  name Saturation1
+  xpos 0
+  ypos 122
+ }
+ Merge2 {
+  inputs 2
+  operation multiply
+  output rgb
+  name Merge1
+  selected true
+  xpos 0
+  ypos 195
+ }
+ Output {
+  name Output1
+  xpos 0
+  ypos 300
+ }
+end_group

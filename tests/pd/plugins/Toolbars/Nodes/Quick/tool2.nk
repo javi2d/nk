@@ -1,0 +1,22 @@
+Group {
+ addUserKnob {20 User}
+ addUserKnob {26 NK_TAG l "" +STARTLINE +DISABLED T tool2.cmd.py}
+ addUserKnob {26 ""}
+ addUserKnob {22 python_button +STARTLINE}
+ addUserKnob {7 double}
+ addUserKnob {6 boolean +STARTLINE}
+ addUserKnob {2 filename}
+ addUserKnob {1 string}
+ addUserKnob {30 uv}
+}
+ Input {
+  inputs 0
+  name Input1
+  xpos 0
+ }
+ Output {
+  name Output1
+  xpos 0
+  ypos 300
+ }
+end_group

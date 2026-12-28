@@ -1,0 +1,141 @@
+#! C:/Program Files/Nuke17.0v3/nuke-17.0.3.dll -nx
+version 17.0 v3
+Gizmo {
+ inputs 2
+ tile_color 0x3175f2ff
+ label "\[value note]"
+ addUserKnob {20 User l CC}
+ addUserKnob {1 note}
+ addUserKnob {26 ""}
+ addUserKnob {22 reset_all l reset T "with nuke.thisNode():\n    nuke.toNode('master_grade').resetKnobsToDefault()\n    hs = nuke.toNode('master_hs')\n    hs.resetKnobsToDefault()\n    hs\['outgray_panelDropped'].setValue( True )\n\n    mix = nuke.toNode('mix')\n    mix\['which'].setValue(1)" +STARTLINE}
+ addUserKnob {22 python_button_1 l "reset luma" -STARTLINE T "with nuke.thisNode():\n    nuke.toNode('master_grade').resetKnobsToDefault()\n"}
+ addUserKnob {22 python_button_2 l "reset chroma" -STARTLINE T "with nuke.thisNode():\n    hs = nuke.toNode('master_hs')\n    hs.resetKnobsToDefault()\n    hs\['outgray_panelDropped'].setValue( True )"}
+ addUserKnob {26 ""}
+ addUserKnob {41 add l offset T master_grade.add}
+ addUserKnob {41 black l lift T master_grade.black}
+ addUserKnob {41 multiply T master_grade.multiply}
+ addUserKnob {41 gamma_1 l gamma T master_grade.gamma}
+ addUserKnob {26 ""}
+ addUserKnob {41 outgray l tint T master_hs.outgray}
+ addUserKnob {41 saturation l sat T master_hs.saturation}
+ addUserKnob {41 brightness l exp T master_hs.brightness}
+ addUserKnob {26 ""}
+ addUserKnob {41 which l mix T mix.which}
+}
+ Input {
+  inputs 0
+  name mask
+  xpos 526
+  ypos 274
+  number 1
+ }
+ Input {
+  inputs 0
+  name img
+  xpos 308
+  ypos -209
+ }
+set N11144480 [stack 0]
+ Dot {
+  name Dot3
+  xpos 34
+  ypos -205
+ }
+ Remove {
+  operation keep
+  channels rgba
+  name Remove1
+  xpos 0
+  ypos -160
+ }
+set N37646a00 [stack 0]
+push $N37646a00
+ Saturation {
+  saturation 0
+  mode Maximum
+  name Saturation2
+  xpos -140
+  ypos -101
+ }
+set N2b1c5700 [stack 0]
+ Merge2 {
+  inputs 2
+  operation divide
+  name Merge69
+  xpos 0
+  ypos -101
+ }
+ HueShift {
+  outgray_panelDropped true
+  name master_hs
+  xpos 0
+  ypos 199
+ }
+push $N2b1c5700
+ Grade {
+  name master_grade
+  xpos -140
+  ypos 197
+ }
+ Merge2 {
+  inputs 2
+  operation multiply
+  name Merge1
+  xpos -55
+  ypos 274
+ }
+push $N11144480
+ ShuffleCopy {
+  inputs 2
+  red red
+  green green
+  blue blue
+  alpha alpha2
+  name ShuffleCopy1
+  label rgba
+  xpos 151
+  ypos 268
+ }
+set N37646f00 [stack 0]
+push $N11144480
+ Keymix {
+  inputs 3
+  channels rgba
+  bbox B
+  name Keymix1
+  xpos 308
+  ypos 274
+ }
+push $N37646f00
+ Switch {
+  inputs 2
+  which {{"\[exists parent.input1]"}}
+  name sw_mask
+  xpos 308
+  ypos 334
+ }
+push $N11144480
+ Dot {
+  name Dot1
+  xpos 460
+  ypos -205
+ }
+ Dot {
+  name Dot2
+  xpos 460
+  ypos 414
+ }
+ Dissolve {
+  inputs 2
+  channels rgb
+  which 1
+  name mix
+  xpos 308
+  ypos 410
+ }
+ Output {
+  name Output1
+  xpos 308
+  ypos 493
+ }
+end_group

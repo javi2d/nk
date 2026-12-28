@@ -1,0 +1,29 @@
+Gizmo {
+ addUserKnob {20 User}
+ addUserKnob {26 NK_TAG l "" +STARTLINE +DISABLED T Despill.cmd.py}
+}
+ Input {
+  inputs 0
+  name Input1
+  xpos -58
+  ypos -78
+ }
+ HueShift {
+  color {0 1 0}
+  color_saturation 0.733
+  name HueShift1
+  xpos -58
+  ypos -4
+ }
+ Expression {
+  expr1 "g > (r+b)/2 ? (r+b)/2 : g"
+  name Expression2
+  xpos -58
+  ypos 58
+ }
+ Output {
+  name Output1
+  xpos -58
+  ypos 126
+ }
+end_group

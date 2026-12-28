@@ -1,0 +1,26 @@
+set cut_paste_input [stack 0]
+version 17.0 v3
+push $cut_paste_input
+Group {
+ name Group2
+ selected true
+ xpos 87
+ ypos -67
+ addUserKnob {20 User}
+ addUserKnob {2 __tool_path__}
+ __tool_path__ "C:/Users/javi/.nuke/proton/My files/dev_simplify/nkp/plugins/Nodes/Tools/TestTool.nk"
+ addUserKnob {12 position_2d}
+ addUserKnob {12 position_2d_1}
+ addUserKnob {13 position_3d}
+}
+ Input {
+  inputs 0
+  name Input1
+  xpos 0
+ }
+ Output {
+  name Output1
+  xpos 0
+  ypos 300
+ }
+end_group

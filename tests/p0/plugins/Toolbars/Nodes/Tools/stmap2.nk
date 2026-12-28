@@ -1,0 +1,131 @@
+set cut_paste_input [stack 0]
+version 16.0 v7
+push 0
+push $cut_paste_input
+Group {
+ inputs 2
+ name stmap
+ selected true
+ xpos -602
+ ypos -251
+ addUserKnob {20 stmap}
+ addUserKnob {41 size T Blur1.size}
+}
+ Input {
+  inputs 0
+  name shapes
+  xpos 186
+  ypos -148
+  number 1
+ }
+set Na4500480 [stack 0]
+ Blur {
+  channels rgba
+  size 300
+  filter quadratic
+  name Blur2
+  label "\[value size]"
+  xpos 76
+  ypos -71
+ }
+push $Na4500480
+ Merge2 {
+  inputs 2
+  operation multiply
+  name Merge1
+  xpos 186
+  ypos -65
+ }
+ Dot {
+  name Dot2
+  xpos 220
+  ypos 63
+ }
+set Nc6ce400 [stack 0]
+ Dot {
+  name Dot1
+  xpos 220
+  ypos 182
+ }
+push $Nc6ce400
+push $Na4500480
+ Input {
+  inputs 0
+  name img
+  xpos -31
+  ypos -38
+ }
+set Na4500900 [stack 0]
+ Expression {
+  expr0 (0.5+x)/width
+  expr1 (0.5+y)/height
+  expr2 0
+  name Expression1
+  xpos 76
+ }
+set Na44c2300 [stack 0]
+ Copy {
+  inputs 2
+  from0 rgba.alpha
+  to0 rgba.alpha
+  name Copy3
+  xpos 367
+  ypos -110
+ }
+ Dilate {
+  channels alpha
+  size -100
+  name Dilate2
+  xpos 367
+  ypos -59
+ }
+ Premult {
+  name Premult1
+  xpos 367
+  ypos -12
+ }
+ Blur {
+  channels rgba
+  size 340
+  name Blur4
+  label "\[value size]"
+  xpos 367
+  ypos 26
+ }
+ Unpremult {
+  name Unpremult1
+  xpos 367
+  ypos 94
+ }
+push $Na44c2300
+ Keymix {
+  inputs 3
+  name Keymix1
+  xpos 76
+  ypos 88
+ }
+ Copy {
+  inputs 2
+  from0 rgba.alpha
+  to0 rgba.blue
+  name Copy2
+  xpos 76
+  ypos 173
+ }
+push $Na4500900
+ STMap {
+  inputs 2
+  channels rgba
+  uv rgb
+  blur rgba.blue
+  blur_scale 0
+  name STMap1
+  xpos -31
+  ypos 263
+ }
+ Output {
+  name Output1
+  xpos 0
+  ypos 308
+ }
+end_group

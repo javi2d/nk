@@ -1,0 +1,410 @@
+set cut_paste_input [stack 0]
+version 17.0 v3
+CheckerBoard2 {
+ inputs 0
+ name CheckerBoard1
+ label "\[value icon]"
+ selected true
+ xpos -1249
+ ypos -81
+ icon cmd/DropsOfWater
+}
+set N870c4300 [stack 0]
+EdgeDetectWrapper {
+ name EdgeDetect1
+ label "\[value icon]"
+ selected true
+ xpos -1130
+ ypos -63
+ icon cmd/DropsOfWater
+}
+Noise {
+ inputs 0
+ size 44
+ zoffset {{frame/30}}
+ lacunarity 1
+ gain 0.71
+ gamma 0
+ center {960 480}
+ name Noise2
+ label "\[value icon]"
+ selected true
+ xpos -1677
+ ypos -102
+ icon cmd/DropsOfWater
+}
+push $N870c4300
+Expression {
+ expr0 (0.5+x)/width
+ expr1 (0.5+y)/height
+ expr2 0
+ name Expression3
+ label "\[value icon]"
+ selected true
+ xpos -1403
+ ypos -63
+ icon cmd/DropsOfWater
+}
+set N87270500 [stack 0]
+Copy {
+ inputs 2
+ from0 rgba.alpha
+ to0 rgba.alpha
+ name Copy1
+ label "\[value icon]"
+ selected true
+ xpos -1677
+ ypos -78
+ icon cmd/DropsOfWater
+}
+Premult {
+ name Premult1
+ label "\[value icon]"
+ selected true
+ xpos -1677
+ ypos -33
+ icon cmd/DropsOfWater
+}
+Blur {
+ channels rgba
+ size 5.2
+ name Blur5
+ label "\[value size]"
+ selected true
+ xpos -1677
+ ypos 15
+ icon cmd/DropsOfWater
+}
+set Nb5fdb200 [stack 0]
+Emboss {
+ Width 2.75
+ name Emboss1
+ label "\[value icon]"
+ selected true
+ xpos -1677
+ ypos 267
+ icon cmd/DropsOfWater
+}
+Shuffle2 {
+ fromInput1 {
+  {0}
+  B
+ }
+ in1 alpha
+ fromInput2 {
+  {0}
+  B
+ }
+ mappings "4 rgba.alpha 0 0 rgba.red 0 0 rgba.alpha 0 0 rgba.green 0 1 rgba.alpha 0 0 rgba.blue 0 2 rgba.alpha 0 0 rgba.alpha 0 3"
+ name Shuffle1
+ label "\[value in1] -> \[value out1]"
+ selected true
+ xpos -1677
+ ypos 331
+ icon cmd/DropsOfWater
+}
+Blur {
+ channels rgba
+ name Blur6
+ label "\[value size]"
+ selected true
+ xpos -1565
+ ypos 408
+ icon cmd/DropsOfWater
+ disable true
+}
+set Nb9264000 [stack 0]
+Sharpen {
+ size 100
+ name Sharpen1
+ label "\[value icon]"
+ selected true
+ xpos -1435
+ ypos 452
+ icon cmd/DropsOfWater
+}
+set Nb5354f00 [stack 0]
+Blur {
+ channels rgba
+ size 18
+ name Blur7
+ label "\[value size]"
+ selected true
+ xpos -1435
+ ypos 527
+ icon cmd/DropsOfWater
+}
+push $Nb5354f00
+push $Nb9264000
+Roto {
+ inputs 0
+ output alpha
+ curves {{{v x3f99999a}
+  {f 0}
+  {n
+   {layer Root
+    {f 2097152}
+    {t x44700000 x43f00000}
+    {a pt1x 0 pt1y 0 pt2x 0 pt2y 0 pt3x 0 pt3y 0 pt4x 0 pt4y 0 ptex00 0 ptex01 0 ptex02 0 ptex03 0 ptex10 0 ptex11 0 ptex12 0 ptex13 0 ptex20 0 ptex21 0 ptex22 0 ptex23 0 ptex30 0 ptex31 0 ptex32 0 ptex33 0 ptof1x 0 ptof1y 0 ptof2x 0 ptof2y 0 ptof3x 0 ptof3y 0 ptof4x 0 ptof4y 0 pterr 0 ptrefset 0 ptmot x40800000 ptref 0}
+    {curvegroup Bezier1 512 bezier
+     {{cc
+       {f 8192}
+       {p
+        {x42aa1720 x41cf27a0}
+        {x44168000 x442e0000}
+        {xc2aa1730 xc1cf27a0}
+        {xc255aeb0 x428e1e7c}
+        {x43c20000 x43b30000}
+        {x4255aeb0 xc28e1e74}
+        {xc1fbeec0 x4084fc20}
+        {x44804000 x43040000}
+        {x41fbeec0 xc084fc10}
+        {xc016de00 xc1fd6a68}
+        {x4485c000 x43860000}
+        {x4016de00 x41fd6a70}
+        {x42410240 xc2308320}
+        {x44844000 x440c8000}
+        {xc2410240 x42308320}}}
+      {cc
+       {f 8192}
+       {p
+        {x42aa1720 x41cf27a0}
+        {}
+        {xc2aa1730 xc1cf27a0}
+        {xc255aeb0 x428e1e7c}
+        {}
+        {x4255aeb0 xc28e1e74}
+        {xc1fbeec0 x4084fc20}
+        {}
+        {x41fbeec0 xc084fc10}
+        {xc016de00 xc1fd6a68}
+        {}
+        {x4016de00 x41fd6a70}
+        {x42410240 xc2308320}
+        {}
+        {xc2410240 x42308320}}}}
+     {t x444f3333 x43c9999a}
+     {a osw x41200000 osf 0 str 1 spx x44700000 spy x43f00000 sf x40000000 sb 1 ltn x42380000 ltm x42380000 tt x40800000}}}}}}
+ toolbox {selectAll {
+  { selectAll str 1 ssx 1 ssy 1 sf 2 }
+  { createBezier str 1 ssx 1 ssy 1 sf 2 sb 1 tt 4 }
+  { createBezierCusped str 1 ssx 1 ssy 1 sf 2 sb 1 }
+  { createBSpline str 1 ssx 1 ssy 1 sf 2 sb 1 }
+  { createEllipse str 1 ssx 1 ssy 1 sf 2 sb 1 }
+  { createRectangle str 1 ssx 1 ssy 1 sf 2 sb 1 }
+  { createRectangleCusped str 1 ssx 1 ssy 1 sf 2 sb 1 }
+  { createOpenSpline str 1 ssx 1 ssy 1 sf 2 sb 1 }
+  { brush str 1 ssx 1 ssy 1 sf 2 sb 1 }
+  { eraser src 2 str 1 ssx 1 ssy 1 sf 2 sb 1 }
+  { clone src 1 str 1 ssx 1 ssy 1 sf 2 sb 1 }
+  { reveal src 3 str 1 ssx 1 ssy 1 sf 2 sb 1 }
+  { dodge src 1 str 1 ssx 1 ssy 1 sf 2 sb 1 }
+  { burn src 1 str 1 ssx 1 ssy 1 sf 2 sb 1 }
+  { blur src 1 str 1 ssx 1 ssy 1 sf 2 sb 1 }
+  { sharpen src 1 str 1 ssx 1 ssy 1 sf 2 sb 1 }
+  { smear src 1 str 1 ssx 1 ssy 1 sf 2 sb 1 }
+} }
+ toolbar_brush_hardness 0.200000003
+ toolbar_source_transform_scale {1 1}
+ toolbar_source_transform_center {960 480}
+ colorOverlay {0 0 0 0}
+ lifetime_type "all frames"
+ lifetime_start 46
+ lifetime_end 46
+ motionblur_shutter_offset_type centred
+ source_black_outside true
+ name Roto1
+ label "\[value icon]"
+ selected true
+ xpos -1754
+ ypos 83
+ icon cmd/DropsOfWater
+}
+GodRays {
+ scale 1.2
+ center {490 564}
+ steps 4
+ name GodRays1
+ label "\[value icon]"
+ selected true
+ xpos -1754
+ ypos 119
+ icon cmd/DropsOfWater
+}
+Blur {
+ channels rgba
+ size 3
+ name Blur3
+ label "\[value size]"
+ selected true
+ xpos -1754
+ ypos 155
+ icon cmd/DropsOfWater
+}
+push $Nb5fdb200
+push $Nb5fdb200
+Unpremult {
+ name Unpremult1
+ label "\[value icon]"
+ selected true
+ xpos -1599
+ ypos 93
+ icon cmd/DropsOfWater
+}
+Blur {
+ channels rgba
+ size 17.5
+ name Blur4
+ label "\[value size]"
+ selected true
+ xpos -1489
+ ypos 87
+ icon cmd/DropsOfWater
+}
+push $N87270500
+Keymix {
+ inputs 3
+ mix 0.055
+ name Keymix1
+ label "\[value icon]"
+ selected true
+ xpos -1403
+ ypos 15
+ icon cmd/DropsOfWater
+}
+TransformMasked {
+ inputs 1+1
+ translate {0 73}
+ center {960 480}
+ name Transform2
+ label "\[value icon]"
+ selected true
+ xpos -1403
+ ypos 231
+ icon cmd/DropsOfWater
+ disable true
+}
+Merge2 {
+ inputs 2
+ operation overlay
+ mix 0.185
+ name Merge5
+ label "\[value icon]"
+ selected true
+ xpos -1403
+ ypos 347
+ icon cmd/DropsOfWater
+}
+push $cut_paste_input
+Noise {
+ size 95
+ zoffset {{frame/20}}
+ octaves 5
+ lacunarity 1.48
+ gain 0.79
+ gamma 0.185
+ translate {0 {frame/1.2}}
+ scale {1 0.16}
+ center {960 480}
+ xrotate 28.5
+ name Noise1
+ label "\[value icon]"
+ selected true
+ xpos -1016
+ ypos 125
+ icon cmd/DropsOfWater
+}
+TimeOffset {
+ time_offset -2
+ time ""
+ name TimeOffset1
+ label "\[value icon]"
+ selected true
+ xpos -1100
+ ypos 189
+ icon cmd/DropsOfWater
+ disable true
+}
+set N22ee800 [stack 0]
+Grade {
+ channels rgba
+ multiply 0.94
+ gamma 0.53
+ name Grade1
+ label "\[value icon]"
+ selected true
+ xpos -1100
+ ypos 239
+ icon cmd/DropsOfWater
+ disable true
+}
+push $N22ee800
+Grade {
+ channels rgba
+ multiply 4
+ gamma 0.76
+ name Grade2
+ label "\[value icon]"
+ selected true
+ xpos -1100
+ ypos 96
+ icon cmd/DropsOfWater
+}
+push $N870c4300
+Blur {
+ inputs 1+1
+ channels rgba
+ size 24
+ name Blur2
+ label "\[value size]"
+ selected true
+ xpos -1249
+ ypos 146
+ icon cmd/DropsOfWater
+ disable true
+}
+Merge2 {
+ inputs 2
+ operation plus
+ name Merge6
+ label "\[value icon]"
+ selected true
+ xpos -1249
+ ypos 268
+ icon cmd/DropsOfWater
+ disable true
+}
+STMap {
+ inputs 2
+ channels rgba
+ uv rgb
+ blur rgba.blue
+ blur_scale 4.8
+ filter linear
+ name STMap5
+ label "\[value icon]"
+ selected true
+ xpos -1249
+ ypos 355
+ icon cmd/DropsOfWater
+}
+Merge2 {
+ inputs 2
+ operation overlay
+ name Merge4
+ label "\[value icon]"
+ selected true
+ xpos -1249
+ ypos 446
+ icon cmd/DropsOfWater
+}
+Merge2 {
+ inputs 2
+ operation hard-light
+ name Merge7
+ label "\[value icon]"
+ selected true
+ xpos -1249
+ ypos 521
+ icon cmd/DropsOfWater
+}

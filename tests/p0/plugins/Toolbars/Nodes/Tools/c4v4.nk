@@ -1,0 +1,459 @@
+set cut_paste_input [stack 0]
+version 16.0 v6
+push $cut_paste_input
+Group {
+ name c4Color
+ tile_color 0x8cffff
+ note_font Consolas
+ note_font_color 0xff
+ selected true
+ xpos 6
+ ypos -170
+ addUserKnob {20 c4v4 +INVISIBLE}
+ addUserKnob {20 ranges_1 l ranges}
+ addUserKnob {6 show_ranges l "show ranges" -STARTLINE}
+ addUserKnob {22 matte_reset l reset -STARTLINE T nk.cmd.callback()}
+ addUserKnob {41 matte_layer l "matte channel" T MaskChannel.in}
+ addUserKnob {41 matte_bpoint l blackpoint T MatteGrade.blackpoint}
+ addUserKnob {41 matte_wpoint l whitepoint T MatteGrade.whitepoint}
+ addUserKnob {41 matte_center l center T MatteGrade.gamma}
+ addUserKnob {41 matte_expand l expand T GammaAppart.value}
+ addUserKnob {26 " "}
+ addUserKnob {41 tip l label T label}
+ addUserKnob {20 master}
+ addUserKnob {41 show_ranges_1 l "show ranges" T show_ranges}
+ addUserKnob {22 master_reset l reset -STARTLINE T nk.cmd.callback()}
+ addUserKnob {22 color_reset l "reset color" -STARTLINE T nk.cmd.callback()}
+ addUserKnob {41 master_add l add T master_grade.add}
+ addUserKnob {41 master_lift l lift T master_grade.black}
+ addUserKnob {41 master_mult l mult T master_grade.multiply}
+ addUserKnob {41 master_gamma l gamma T master_grade.gamma}
+ addUserKnob {26 "" l "  "}
+ addUserKnob {41 master_tint l tint T master_hueshift.outgray}
+ addUserKnob {41 master_saturation l saturation T master_hueshift.saturation}
+ addUserKnob {41 master_hue_rotation l "hue rotation" T master_hueshift.hue_rotation}
+ addUserKnob {41 master_brightness l brightness T master_hueshift.brightness}
+ addUserKnob {20 shadows}
+ addUserKnob {41 show_ranges_2 l "show ranges" T show_ranges}
+ addUserKnob {22 shadows_reset l reset -STARTLINE T nk.cmd.callback()}
+ addUserKnob {41 shadows_add l add T shadows_grade.add}
+ addUserKnob {41 shadows_lift l lift T shadows_grade.black}
+ addUserKnob {41 shadows_mult l mult T shadows_grade.multiply}
+ addUserKnob {41 shadows_gamma l gamma T shadows_grade.gamma}
+ addUserKnob {26 "" l "  "}
+ addUserKnob {41 shadows_tint l tint T shadows_hueshift.outgray}
+ addUserKnob {41 shadows_saturation l saturation T shadows_hueshift.saturation}
+ addUserKnob {41 shadows_hue_rotation l "hue rotation" T shadows_hueshift.hue_rotation}
+ addUserKnob {41 shadows_brightness l brightness T shadows_hueshift.brightness}
+ addUserKnob {20 midtones}
+ addUserKnob {41 show_ranges_3 l "show ranges" T show_ranges}
+ addUserKnob {22 midtones_reset l reset -STARTLINE T nk.cmd.callback()}
+ addUserKnob {41 midtones_add l add T midtones_grade.add}
+ addUserKnob {41 midtones_lift l lift T midtones_grade.black}
+ addUserKnob {41 midtones_mult l mult T midtones_grade.multiply}
+ addUserKnob {41 midtones_gamma l gamma T midtones_grade.gamma}
+ addUserKnob {26 "" l "  "}
+ addUserKnob {41 midtones_tint l tint T midtones_hueshift.outgray}
+ addUserKnob {41 midtones_saturation l saturation T midtones_hueshift.saturation}
+ addUserKnob {41 midtones_hue_rotation l "hue rotation" T midtones_hueshift.hue_rotation}
+ addUserKnob {41 midtones_brightness l brightness T midtones_hueshift.brightness}
+ addUserKnob {20 midtones_endGroup n -1}
+ addUserKnob {20 highlights}
+ addUserKnob {41 show_ranges_4 l "show ranges" T show_ranges}
+ addUserKnob {22 highlights_reset l reset -STARTLINE T nk.cmd.callback()}
+ addUserKnob {41 highlights_add l add T highlights_grade.add}
+ addUserKnob {41 highlights_lift l lift T highlights_grade.black}
+ addUserKnob {41 highlights_mult l mult T highlights_grade.multiply}
+ addUserKnob {41 highlights_gamma l gamma T highlights_grade.gamma}
+ addUserKnob {26 "" l "  "}
+ addUserKnob {41 highlights_tint l tint T highlights_hueshift.outgray}
+ addUserKnob {41 highlights_saturation l saturation T highlights_hueshift.saturation}
+ addUserKnob {41 highlights_hue_rotation l "hue rotation" T highlights_hueshift.hue_rotation}
+ addUserKnob {41 highlights_brightness l brightness T highlights_hueshift.brightness}
+}
+ Input {
+  inputs 0
+  name mask
+  xpos 276
+  ypos 685
+  number 1
+ }
+set N80553600 [stack 0]
+ Input {
+  inputs 0
+  name img
+  xpos 3
+  ypos -101
+ }
+ AddChannels {
+  channels alpha
+  name AddChannels1
+  xpos 3
+  ypos -52
+ }
+ Dot {
+  name Dot6
+  xpos 37
+  ypos 57
+ }
+set Ne0c000 [stack 0]
+ Dot {
+  name Dot2
+  xpos -228
+  ypos 57
+ }
+set Ne0c400 [stack 0]
+ Dot {
+  name Dot1
+  xpos -591
+  ypos 57
+ }
+set Ne0c800 [stack 0]
+ Dot {
+  name Dot7
+  xpos -1065
+  ypos 57
+ }
+set Ne0cc00 [stack 0]
+ Shuffle {
+  in rgb
+  out rgb
+  name MaskChannel
+  xpos -1099
+  ypos 145
+ }
+ Saturation {
+  saturation 0
+  mode Maximum
+  name Saturation2
+  xpos -1099
+  ypos 169
+ }
+ Shuffle {
+  in rgb
+  green black
+  blue black
+  alpha red
+  out alpha
+  name Shuffle2
+  xpos -1099
+  ypos 193
+ }
+ Remove {
+  operation keep
+  channels alpha
+  name Remove2
+  xpos -1099
+  ypos 289
+ }
+ Grade {
+  channels alpha
+  name MatteGrade
+  xpos -1099
+  ypos 367
+ }
+set Nde4300 [stack 0]
+ Invert {
+  channels alpha
+  name Invert1
+  xpos -1099
+  ypos 449
+ }
+ Gamma {
+  channels alpha
+  name GammaAppart
+  xpos -905
+  ypos 533
+ }
+ set Ce3b400 [stack 0]
+set Ne3b400 [stack 0]
+push $Ne0cc00
+ Dot {
+  name Dot3
+  xpos -1778
+  ypos 57
+ }
+ Dot {
+  name Dot8
+  xpos -1778
+  ypos 554
+ }
+set Ne0d400 [stack 0]
+ Shuffle {
+  in rgb
+  red black
+  green black
+  blue white
+  alpha blue
+  out rgb
+  name Shuffle1
+  label BLUE
+  xpos -1935
+  ypos 932
+ }
+push $Nde4300
+clone $Ce3b400 {
+  xpos -905
+  ypos 471
+  selected false
+ }
+set Ne3c300 [stack 0]
+push $Ne0d400
+ Shuffle {
+  in rgb
+  red white
+  green black
+  blue black
+  alpha red
+  out rgb
+  name Shuffle4
+  label RED
+  xpos -1812
+  ypos 806
+ }
+push $Ne0d400
+ Shuffle {
+  in rgb
+  red black
+  green white
+  blue black
+  alpha green
+  out rgb
+  name Shuffle3
+  label GREEN
+  xpos -1684
+  ypos 680
+ }
+ Keymix {
+  inputs 3
+  channels rgb
+  name Keymix1
+  xpos -1684
+  ypos 812
+ }
+ Keymix {
+  inputs 3
+  channels rgb
+  name Keymix2
+  xpos -1684
+  ypos 938
+ }
+set Nc2e000 [stack 0]
+ Copy {
+  inputs 2
+  from0 rgba.alpha
+  to0 rgba.alpha
+  name Copy6
+  xpos -226
+  ypos 820
+ }
+ Premult {
+  name Premult1
+  xpos -226
+  ypos 875
+ }
+push $Nc2e000
+ Switch {
+  inputs 2
+  which {{"\[exists parent.input1]" i}}
+  name Switch1
+  xpos -226
+  ypos 938
+ }
+ set Cc2ef00 [stack 0]
+push $N80553600
+push $Ne3b400
+push $Ne0c400
+push $Ne0c800
+ Saturation {
+  saturation 0
+  mode Maximum
+  name Saturation1
+  xpos -625
+  ypos 158
+ }
+set Nc2f400 [stack 0]
+ Merge2 {
+  inputs 2
+  operation divide
+  name Merge3
+  xpos -262
+  ypos 158
+ }
+ Remove {
+  operation keep
+  channels rgb
+  name Remove4
+  xpos -262
+  ypos 206
+ }
+ HueShift {
+  outgray_panelDropped true
+  name master_hueshift
+  xpos -262
+  ypos 351
+ }
+set Nc30300 [stack 0]
+ HueShift {
+  outgray_panelDropped true
+  name shadows_hueshift
+  xpos -262
+  ypos 425
+ }
+push $Ne3c300
+push $Nc30300
+ HueShift {
+  outgray_panelDropped true
+  name highlights_hueshift
+  xpos -379
+  ypos 426
+ }
+push $Nc30300
+ HueShift {
+  outgray_panelDropped true
+  name midtones_hueshift
+  xpos -108
+  ypos 427
+ }
+ Keymix {
+  inputs 3
+  channels rgb
+  name Keymix5
+  xpos -379
+  ypos 477
+ }
+ Keymix {
+  inputs 3
+  channels rgb
+  name Keymix4
+  xpos -262
+  ypos 539
+ }
+push $Ne3b400
+push $Nc2f400
+ Remove {
+  operation keep
+  channels {rgba.red -rgba.green -rgba.blue none}
+  name Remove3
+  xpos -625
+  ypos 213
+ }
+ Grade {
+  channels {rgba.red -rgba.green -rgba.blue none}
+  black_clamp false
+  enable_mix_luminance false
+  name master_grade
+  xpos -625
+  ypos 345
+ }
+set Nc88a00 [stack 0]
+ Grade {
+  channels {rgba.red -rgba.green -rgba.blue none}
+  black_clamp false
+  enable_mix_luminance false
+  name shadows_grade
+  xpos -625
+  ypos 421
+ }
+push $Ne3c300
+push $Nc88a00
+ Grade {
+  channels {rgba.red -rgba.green -rgba.blue none}
+  black_clamp false
+  enable_mix_luminance false
+  name highlights_grade
+  xpos -756
+  ypos 424
+ }
+push $Nc88a00
+ Grade {
+  channels {rgba.red -rgba.green -rgba.blue none}
+  black_clamp false
+  enable_mix_luminance false
+  name midtones_grade
+  xpos -504
+  ypos 419
+ }
+ Keymix {
+  inputs 3
+  channels {rgba.red -rgba.green -rgba.blue none}
+  name Keymix6
+  xpos -756
+  ypos 506
+ }
+ Keymix {
+  inputs 3
+  channels {rgba.red -rgba.green -rgba.blue none}
+  name Keymix7
+  xpos -625
+  ypos 579
+ }
+ Shuffle {
+  green red
+  blue red
+  alpha white
+  name Shuffle6
+  xpos -625
+  ypos 685
+ }
+ Merge2 {
+  inputs 2
+  operation multiply
+  Achannels rgb
+  Bchannels rgb
+  output rgb
+  name Merge31
+  xpos -262
+  ypos 685
+ }
+set Ncd0500 [stack 0]
+push $Ne0c000
+ Keymix {
+  inputs 3
+  channels rgb
+  bbox B
+  name Keymix3
+  xpos 3
+  ypos 685
+ }
+push $Ncd0500
+clone $Cc2ef00 {
+  inputs 2
+  xpos 3
+  ypos 834
+  selected false
+ }
+push $Ne0c000
+ Dot {
+  name Dot5
+  xpos 153
+  ypos 57
+ }
+ Dot {
+  name Dot9
+  xpos 153
+  ypos 890
+ }
+ ShuffleCopy {
+  inputs 2
+  red red
+  green green
+  blue blue
+  alpha alpha2
+  name ShuffleCopy1
+  xpos 3
+  ypos 886
+ }
+ Switch {
+  inputs 2
+  which {{parent.show_ranges}}
+  name Switch3
+  xpos 3
+  ypos 938
+ }
+ Output {
+  name Output
+  xpos 3
+  ypos 1098
+ }
+end_group

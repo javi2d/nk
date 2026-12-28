@@ -1,0 +1,35 @@
+set cut_paste_input [stack 0]
+version 17.0 v3
+push $cut_paste_input
+Group {
+ name TestIconTool
+ onCreate nk.tool.mod.onCreate()
+ label "\[value icon]\n\[python \{nk.tool.mod.a\}]\n"
+ selected true
+ xpos 23
+ ypos 755
+ icon cmd/TestIconTool
+ addUserKnob {20 User}
+ addUserKnob {7 double}
+ double 10
+ addUserKnob {22 python_button T nk.tool.mod.button1() +STARTLINE}
+}
+ Input {
+  inputs 0
+  name Input1
+  xpos 0
+ }
+ Blur {
+  channels rgba
+  size {{"\[python nk.tool.mod.blur_value()]"}}
+  name Blur1
+  label "\[value size]\n\[value icon]"
+  xpos -14
+  ypos 151
+ }
+ Output {
+  name Output1
+  xpos 0
+  ypos 300
+ }
+end_group

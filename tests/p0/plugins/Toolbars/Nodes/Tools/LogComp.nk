@@ -1,0 +1,34 @@
+set cut_paste_input [stack 0]
+version 16.0 v3
+push 0
+OCIOLogConvert {
+ operation "lin to log"
+ unpremult rgba.alpha
+ name OCIOLogConvert2
+ selected true
+ xpos 15331
+ ypos 2235
+}
+push $cut_paste_input
+OCIOLogConvert {
+ operation "lin to log"
+ name OCIOLogConvert1
+ selected true
+ xpos 15464
+ ypos 2211
+}
+Merge2 {
+ inputs 2
+ name Merge8
+ selected true
+ xpos 15459
+ ypos 2250
+}
+OCIOLogConvert {
+ operation "log to lin"
+ unpremult -rgba.alpha
+ name OCIOLogConvert3
+ selected true
+ xpos 15463
+ ypos 2284
+}

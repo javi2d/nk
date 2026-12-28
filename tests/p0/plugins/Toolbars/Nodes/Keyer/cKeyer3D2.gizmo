@@ -1,0 +1,145 @@
+#! C:/Program Files/Nuke11.2v3/nuke-11.2.3.dll -nx
+version 11.2 v3
+Gizmo {
+ inputs 2
+ label "\[value layer] "
+ addUserKnob {20 cKeyer}
+ addUserKnob {41 layer T Shuffle2.in}
+ addUserKnob {6 color_rgba_panelDropped l "panel dropped state" +HIDDEN +STARTLINE}
+ addUserKnob {41 center T Expression1.center}
+ addUserKnob {41 dis l distance T Expression1.dis}
+ addUserKnob {41 d_mult_1 l mult T Expression1.d_mult}
+ addUserKnob {6 shuffle_alpha l "shuffle alpha" +STARTLINE}
+ shuffle_alpha true
+ addUserKnob {6 invert_distance l invert +STARTLINE}
+ addUserKnob {41 mask T ChannelMerge2.operation}
+ addUserKnob {6 clamp_mask l clamp -STARTLINE}
+ clamp_mask true
+ addUserKnob {26 ""}
+ addUserKnob {41 blackpoint T Grade1.blackpoint}
+ addUserKnob {41 whitepoint T Grade1.whitepoint}
+ addUserKnob {41 multiply T Grade1.multiply}
+ addUserKnob {41 add l offset T Grade1.add}
+ addUserKnob {41 gamma T Grade1.gamma}
+ addUserKnob {41 black_clamp l "black clamp" T Grade1.black_clamp}
+ addUserKnob {41 white_clamp l "white clamp" -STARTLINE T Grade1.white_clamp}
+}
+ Input {
+  inputs 0
+  name mask
+  xpos 837
+  ypos -333
+  number 1
+ }
+ Clamp {
+  channels alpha
+  name Clamp1
+  xpos 837
+  ypos -132
+  disable {{!parent.clamp_mask}}
+ }
+ Input {
+  inputs 0
+  name img
+  xpos 568
+  ypos -348
+ }
+ Shuffle {
+  name Shuffle2
+  selected true
+  xpos 568
+  ypos -297
+ }
+ Remove {
+  operation keep
+  channels rgb
+  name Remove1
+  xpos 568
+  ypos -241
+ }
+set N9646e00 [stack 0]
+ Expression {
+  temp_name0 R
+  temp_expr0 "( r-center.r )*(1/dis.r)*1/d_mult"
+  temp_name1 G
+  temp_expr1 "( g-center.g )*(1/dis.g)*1/d_mult"
+  temp_name2 B
+  temp_expr2 "( b-center.b )*(1/dis.b)*1/d_mult"
+  temp_name3 A
+  temp_expr3 "1-sqrt( pow2(R)+pow2(G)+pow2(B) )"
+  expr3 A
+  name Expression1
+  xpos 696
+  ypos -241
+  addUserKnob {20 User}
+  addUserKnob {18 center}
+  addUserKnob {6 center_panelDropped l "panel dropped state" -STARTLINE +HIDDEN}
+  addUserKnob {6 center_panelDropped_1 l "panel dropped state" -STARTLINE +HIDDEN}
+  addUserKnob {6 center_panelDropped_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+  addUserKnob {6 center_panelDropped_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+  addUserKnob {6 center_panelDropped_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+  addUserKnob {6 center_panelDropped_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+  addUserKnob {6 center_panelDropped_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+  addUserKnob {6 center_panelDropped_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+  addUserKnob {18 dis l distance}
+  dis 1
+  addUserKnob {6 dis_panelDropped l "panel dropped state" -STARTLINE +HIDDEN}
+  addUserKnob {6 dis_panelDropped_1 l "panel dropped state" -STARTLINE +HIDDEN}
+  addUserKnob {6 dis_panelDropped_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+  addUserKnob {6 dis_panelDropped_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+  addUserKnob {6 dis_panelDropped_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+  addUserKnob {6 dis_panelDropped_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+  addUserKnob {6 dis_panelDropped_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+  addUserKnob {6 dis_panelDropped_1_1_1_1_1_1_1 l "panel dropped state" -STARTLINE +HIDDEN}
+  addUserKnob {7 d_mult l mult R 1 1000}
+  d_mult 1
+ }
+ Expression {
+  expr3 1-a
+  name Invert_Expression
+  xpos 696
+  ypos -182
+  disable {{!parent.invert_distance}}
+ }
+ Grade {
+  channels alpha
+  white_clamp true
+  name Grade1
+  xpos 696
+  ypos -130
+ }
+push $N9646e00
+ Copy {
+  inputs 2
+  from0 rgba.alpha
+  to0 rgba.alpha
+  name Copy1
+  xpos 568
+  ypos -45
+ }
+ ChannelMerge {
+  inputs 2
+  operation multiply
+  name ChannelMerge2
+  xpos 837
+  ypos -52
+  disable {{"!\[exists parent.input1]"}}
+ }
+set N9673500 [stack 0]
+ Shuffle {
+  red alpha
+  green alpha
+  blue alpha
+  name Shuffle1
+  label ALPHA
+  xpos 837
+  ypos 106
+  disable {{!parent.shuffle_alpha}}
+ }
+ Output {
+  name Output1
+  xpos 837
+  ypos 214
+ }
+push $N9673500
+end_group

@@ -1,0 +1,120 @@
+set cut_paste_input [stack 0]
+version 16.0 v6
+push $cut_paste_input
+Reformat {
+ type "to box"
+ box_width {{bbox.w}}
+ box_height {{bbox.h}}
+ box_fixed true
+ resize none
+ name Reformat12
+ selected true
+ xpos 7104
+ ypos 7125
+}
+Write {
+ channels all
+ file "\[value _active_path]/\[value _render_key]/\[value _active_layername_final]\[value _frame_padding].\[value file_type]"
+ file_type exr
+ compression "PIZ Wavelet (32 scanlines)"
+ first_part rgba
+ colorspace scene_linear
+ create_directories true
+ checkHashOnRead false
+ version 32
+ in_colorspace scene_linear
+ out_colorspace scene_linear
+ ocioColorspace scene_linear
+ display ACES
+ view sRGB
+ name para_PH_BG
+ knobChanged "k = nuke.thisKnob()\nif k.name() == 'precomp':\n    n = nuke.thisNode()\n    try:\n        n\['tile_color'].setValue(255 if k.value() else 0)\n    except Exception:\n        pass"
+ tile_color 0xff
+ label "v2.6 (Tcl)"
+ selected true
+ xpos 7104
+ ypos 7214
+ addUserKnob {20 data l Data t "Tab with render data"}
+ addUserKnob {26 info_header l "" -STARTLINE T "<b>autoWrite v2.6</b> — Pure Tcl expressions"}
+ addUserKnob {26 sep0 l "" -STARTLINE T ""}
+ addUserKnob {1 d_project l Project +DISABLED}
+ d_project "\[value _project]"
+ addUserKnob {1 d_render_key l "Render Key" +DISABLED}
+ d_render_key "\[value _render_key]"
+ addUserKnob {1 d_render_path l "Render Path" +DISABLED}
+ d_render_path "\[value _active_path]"
+ addUserKnob {1 d_layer_name l "Layer Name" +DISABLED}
+ d_layer_name "\[value _active_layername]"
+ addUserKnob {1 d_file_suffix l "File Suffix" +DISABLED}
+ d_file_suffix "\[value _file_suffix]"
+ addUserKnob {26 sep1 l "" -STARTLINE T ""}
+ addUserKnob {6 precomp l Precomp +STARTLINE}
+ precomp true
+ addUserKnob {26 copyright l " " T "<br/><font color=#777><b>autoWrite v2.6</b> - illusoriumstudios.com  2025"}
+ addUserKnob {26 ""}
+ addUserKnob {22 openfolder l "Open Folder" T "import openInExplorer\n\nopenInExplorer.openInExplorer()" +STARTLINE}
+ addUserKnob {22 createread l "Create Read" -STARTLINE T "import generateReadFromWrite\n\ngenerateReadFromWrite.generateReadFromWrite()"}
+ addUserKnob {22 checkfilepath l "Check Filepath" -STARTLINE T "nuke.message(nuke.tcl('value file'))"}
+ addUserKnob {1 _project +INVISIBLE}
+ _project "\[getenv PROJECT]"
+ addUserKnob {1 _render_key +INVISIBLE}
+ _render_key "\[if \{\[value precomp]\} \{return \[value name]\} \{if \{\[string match Write_* \[value name]]\} \{return \[string range \[value name] 6 end]\} \{return \[value name]\}\}]"
+ addUserKnob {1 _file_suffix +INVISIBLE}
+ _file_suffix "\[if \{\[string match Write_* \[value name]]\} \{set _rk \[value _render_key]; set _idx \[string first \"_\" \$_rk]; if \{\$_idx >= 0\} \{return \"_\[string range \$_rk \[expr \{\$_idx+1\}] end]\"\} else \{return \"\"\}\} \{return \"_\[value _render_key]\"\}]"
+ addUserKnob {1 _frame_padding +INVISIBLE}
+ _frame_padding "\[if \{\[value file_type]==\"mov\"\} \{return \"\"\} \{return \".####\"\}]"
+ addUserKnob {1 _s_product +INVISIBLE}
+ _s_product "\[lindex \[split \[file rootname \[file tail \[value root.name]]] \"_\"] 0]"
+ addUserKnob {1 _s_sequence +INVISIBLE}
+ _s_sequence "\[lindex \[split \[file rootname \[file tail \[value root.name]]] \"_\"] 1]"
+ addUserKnob {1 _s_shot +INVISIBLE}
+ _s_shot "\[lindex \[split \[file rootname \[file tail \[value root.name]]] \"_\"] 2]"
+ addUserKnob {1 _s_task +INVISIBLE}
+ _s_task "\[join \[lrange \[split \[file rootname \[file tail \[value root.name]]] \"_\"] 3 4] \"_\"]"
+ addUserKnob {1 _s_task_ext +INVISIBLE}
+ _s_task_ext "\[join \[lrange \[split \[file rootname \[file tail \[value root.name]]] \"_\"] 3 5] \"_\"]"
+ addUserKnob {1 _s_version +INVISIBLE}
+ _s_version "\[lindex \[split \[file rootname \[file tail \[value root.name]]] \"_\"] 5]"
+ addUserKnob {1 _s_version_ext +INVISIBLE}
+ _s_version_ext "\[lindex \[split \[file rootname \[file tail \[value root.name]]] \"_\"] 6]"
+ addUserKnob {1 _a_asset +INVISIBLE}
+ _a_asset "\[join \[lrange \[split \[file rootname \[file tail \[value root.name]]] \"_\"] 0 1] \"_\"]"
+ addUserKnob {1 _a_task +INVISIBLE}
+ _a_task "\[join \[lrange \[split \[file rootname \[file tail \[value root.name]]] \"_\"] 2 3] \"_\"]"
+ addUserKnob {1 _a_task_ext +INVISIBLE}
+ _a_task_ext "\[join \[lrange \[split \[file rootname \[file tail \[value root.name]]] \"_\"] 2 4] \"_\"]"
+ addUserKnob {1 _a_version +INVISIBLE}
+ _a_version "\[lindex \[split \[file rootname \[file tail \[value root.name]]] \"_\"] 4]"
+ addUserKnob {1 _a_version_ext +INVISIBLE}
+ _a_version_ext "\[lindex \[split \[file rootname \[file tail \[value root.name]]] \"_\"] 5]"
+ addUserKnob {1 _s_path +INVISIBLE}
+ _s_path "R:/\[value _project]/product/\[value _s_product]/sequence/\[value _s_sequence]/shot/\[value _s_shot]/task/\[value _s_task]/render/\[value _s_version]"
+ addUserKnob {1 _s_path_ext +INVISIBLE}
+ _s_path_ext "R:/\[value _project]/product/\[value _s_product]/sequence/\[value _s_sequence]/shot/\[value _s_shot]/task/\[value _s_task_ext]/render/\[value _s_version_ext]"
+ addUserKnob {1 _a_path +INVISIBLE}
+ _a_path "R:/\[value _project]/asset/\[value _a_asset]/task/\[value _a_task]/render/\[value _a_version]"
+ addUserKnob {1 _a_path_ext +INVISIBLE}
+ _a_path_ext "R:/\[value _project]/asset/\[value _a_asset]/task/\[value _a_task_ext]/render/\[value _a_version_ext]"
+ addUserKnob {1 _s_path_precomp +INVISIBLE}
+ _s_path_precomp "R:/\[value _project]/product/\[value _s_product]/sequence/\[value _s_sequence]/shot/\[value _s_shot]/task/\[value _s_task]/render/precomp"
+ addUserKnob {1 _a_path_precomp +INVISIBLE}
+ _a_path_precomp "R:/\[value _project]/asset/\[value _a_asset]/task/\[value _a_task]/render/precomp"
+ addUserKnob {1 _s_layername +INVISIBLE}
+ _s_layername "\[join \[lrange \[split \[file rootname \[file tail \[value root.name]]] \"_\"] 0 5] \"_\"]"
+ addUserKnob {1 _s_layername_ext +INVISIBLE}
+ _s_layername_ext "\[join \[lrange \[split \[file rootname \[file tail \[value root.name]]] \"_\"] 0 6] \"_\"]"
+ addUserKnob {1 _a_layername +INVISIBLE}
+ _a_layername "\[join \[lrange \[split \[file rootname \[file tail \[value root.name]]] \"_\"] 0 4] \"_\"]"
+ addUserKnob {1 _a_layername_ext +INVISIBLE}
+ _a_layername_ext "\[join \[lrange \[split \[file rootname \[file tail \[value root.name]]] \"_\"] 0 5] \"_\"]"
+ addUserKnob {1 _s_layername_precomp +INVISIBLE}
+ _s_layername_precomp "\[join \[lrange \[split \[file rootname \[file tail \[value root.name]]] \"_\"] 0 4] \"_\"]_precomp_\[value name]"
+ addUserKnob {1 _a_layername_precomp +INVISIBLE}
+ _a_layername_precomp "\[join \[lrange \[split \[file rootname \[file tail \[value root.name]]] \"_\"] 0 3] \"_\"]_precomp_\[value name]"
+ addUserKnob {1 _active_path +INVISIBLE}
+ _active_path "\[set _n \[llength \[split \[file rootname \[file tail \[value root.name]]] \"_\"]]; if \{\[value precomp]\} \{if \{\[string match *product* \[value root.name]]\} \{return \[value _s_path_precomp]\} \{return \[value _a_path_precomp]\}\} \{if \{\[string match *product* \[value root.name]]\} \{if \{\$_n<=7\} \{return \[value _s_path]\} elseif \{\$_n==8\} \{return \[value _s_path_ext]\}\} \{if \{\$_n<=6\} \{return \[value _a_path]\} elseif \{\$_n==7\} \{return \[value _a_path_ext]\}\}\}]"
+ addUserKnob {1 _active_layername +INVISIBLE}
+ _active_layername "\[set _n \[llength \[split \[file rootname \[file tail \[value root.name]]] \"_\"]]; if \{\[value precomp]\} \{if \{\[string match *product* \[value root.name]]\} \{return \[value _s_layername_precomp]\} \{return \[value _a_layername_precomp]\}\} \{if \{\[string match *product* \[value root.name]]\} \{if \{\$_n<=7\} \{return \[value _s_layername]\} elseif \{\$_n==8\} \{return \[value _s_layername_ext]\}\} \{if \{\$_n<=6\} \{return \[value _a_layername]\} elseif \{\$_n==7\} \{return \[value _a_layername_ext]\}\}\}]"
+ addUserKnob {1 _active_layername_final +INVISIBLE}
+ _active_layername_final "\[if \{\[value precomp]\} \{return \[value _active_layername]\} \{set _ln \[value _active_layername]; set _sf \[value _file_suffix]; set _last \[string last \"_\" \$_ln]; if \{\$_last >= 0\} \{return \"\[string range \$_ln 0 \[expr \{\$_last-1\}]]\$_sf\[string range \$_ln \$_last end]\"\} else \{return \"\$_ln\$_sf\"\}\}]"
+}

@@ -1,0 +1,101 @@
+#! C:/Program Files/Nuke11.2v3/nuke-11.2.3.dll -nx
+version 11.2 v3
+Gizmo {
+ addUserKnob {20 ColorGlow l "Color Glow"}
+ addUserKnob {41 size_2 l size T Blur16.size}
+ addUserKnob {41 saturation T Saturation1.saturation}
+ addUserKnob {41 mix_3 l mix T Merge45.mix}
+}
+ Input {
+  inputs 0
+  name Input1
+  xpos 848
+  ypos 600
+ }
+ Crop {
+  box {0 0 {width} {height}}
+  crop false
+  name Crop2
+  xpos 848
+  ypos 679
+ }
+set N11746000 [stack 0]
+ Keyer {
+  operation "luminance key"
+  name Keyer4
+  xpos 1189
+  ypos 673
+ }
+set N1fc54a80 [stack 0]
+push $N1fc54a80
+ Premult {
+  name Premult6
+  xpos 1277
+  ypos 743
+ }
+ Crop {
+  box {0 0 {width} {height}}
+  crop false
+  name Crop1
+  xpos 1277
+  ypos 792
+ }
+ Blur {
+  channels rgb
+  size 100
+  name Blur16
+  xpos 1277
+  ypos 834
+ }
+ Saturation {
+  name Saturation1
+  xpos 1277
+  ypos 881
+ }
+ Merge2 {
+  inputs 2
+  operation stencil
+  name Merge38
+  xpos 1189
+  ypos 925
+ }
+push $N11746000
+ Shuffle {
+  red black
+  green black
+  blue black
+  alpha black
+  name Shuffle1
+  xpos 1014
+  ypos 751
+ }
+ Add {
+  channels rgba
+  value 0.5
+  name Add1
+  xpos 1014
+  ypos 795
+  postage_stamp true
+ }
+ Merge2 {
+  inputs 2
+  name Merge42
+  xpos 1014
+  ypos 925
+ }
+push $N11746000
+ Merge2 {
+  inputs 2
+  operation overlay
+  output rgb
+  name Merge45
+  xpos 848
+  ypos 925
+ }
+ Output {
+  name Output1
+  selected true
+  xpos 848
+  ypos 1057
+ }
+end_group

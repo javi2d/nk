@@ -1,0 +1,154 @@
+set cut_paste_input [stack 0]
+version 16.0 v7
+push 0
+push $cut_paste_input
+Group {
+ inputs 2
+ name bulge
+ selected true
+ xpos -435
+ ypos -134
+ show_group_view true
+ addUserKnob {20 bulge}
+ addUserKnob {41 size T Blur1.size}
+}
+ Input {
+  inputs 0
+  name shapes
+  xpos 186
+  ypos -39
+  number 1
+ }
+set N423a3680 [stack 0]
+push $N423a3680
+ Blur {
+  channels rgba
+  size 20
+  name Blur2
+  label "\[value size]"
+  xpos 285
+  ypos -45
+ }
+ Grade {
+  channels rgba
+  gamma 0.245
+  white_clamp true
+  name Grade1
+  xpos 285
+  ypos -9
+ }
+ Merge2 {
+  inputs 2
+  operation multiply
+  name Merge1
+  xpos 186
+  ypos 9
+ }
+ Input {
+  inputs 0
+  name img
+  xpos 0
+ }
+set N423a2900 [stack 0]
+ Expression {
+  expr0 (0.5+x)/width
+  expr1 (0.5+y)/height
+  expr2 0
+  name Expression1
+  xpos 76
+  ypos 65
+ }
+set N1bc36500 [stack 0]
+ Copy {
+  inputs 2
+  from0 rgba.alpha
+  to0 rgba.alpha
+  name Copy1
+  xpos 186
+  ypos 59
+ }
+set N1be98f00 [stack 0]
+ Dot {
+  name Dot1
+  xpos 220
+  ypos 182
+ }
+push $N1be98f00
+push $N1be98f00
+ Premult {
+  name Premult1
+  xpos 312
+  ypos 65
+ }
+ Blur {
+  channels rgba
+  size 100
+  quality 20
+  name Blur1
+  label "\[value size]"
+  xpos 312
+  ypos 102
+  disable true
+ }
+ Defocus {
+  channels rgba
+  defocus 55
+  scale 2.9
+  name Defocus1
+  xpos 312
+  ypos 145
+ }
+ Unpremult {
+  name Unpremult1
+  xpos 312
+  ypos 179
+ }
+ Dither {
+  channels rgb
+  amount 1
+  name Dither1
+  xpos 194
+  ypos 108
+  disable true
+ }
+ Blur {
+  channels rgba
+  size 9
+  name Blur3
+  label "\[value size]"
+  xpos 194
+  ypos 132
+  disable true
+ }
+push $N1bc36500
+ Keymix {
+  inputs 3
+  name Keymix1
+  xpos 76
+  ypos 117
+ }
+ Copy {
+  inputs 2
+  from0 rgba.alpha
+  to0 rgba.blue
+  name Copy2
+  xpos 76
+  ypos 173
+ }
+push $N423a2900
+ STMap {
+  inputs 2
+  channels rgba
+  uv rgb
+  blur rgba.blue
+  blur_scale 11.5
+  name STMap1
+  xpos 15
+  ypos 242
+ }
+ Output {
+  name Output1
+  xpos 15
+  ypos 310
+ }
+end_group

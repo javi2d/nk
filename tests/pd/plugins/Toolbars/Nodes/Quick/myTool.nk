@@ -1,0 +1,24 @@
+set cut_paste_input [stack 0]
+version 17.0 v3
+push $cut_paste_input
+Group {
+ name Group1
+ label "\[value NK_TOOL_MOD]"
+ selected true
+ xpos -249
+ ypos -39
+ addUserKnob {20 User}
+ addUserKnob {1 NK_TOOL_MOD l "" +STARTLINE +DISABLED}
+ NK_TOOL_MOD cmd/myTool
+}
+ Input {
+  inputs 0
+  name Input1
+  xpos 0
+ }
+ Output {
+  name Output1
+  xpos 0
+  ypos 300
+ }
+end_group

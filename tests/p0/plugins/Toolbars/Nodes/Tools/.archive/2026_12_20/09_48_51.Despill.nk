@@ -1,0 +1,18 @@
+set cut_paste_input [stack 0]
+version 11.1 v1
+push $cut_paste_input
+HueShift {
+color {0 1 0}
+color_saturation 0.733
+name HueShift1
+selected true
+xpos 7793
+ypos -625
+}
+Expression {
+expr1 "g > (r+b)/2 ? (r+b)/2 : g"
+name Expression2
+selected true
+xpos 7793
+ypos -561
+}

@@ -1,0 +1,21 @@
+set cut_paste_input [stack 0]
+version 11.1 v1
+push $cut_paste_input
+Expression {
+ expr0 (0.5+x)/width
+ expr1 (0.5+y)/height
+ name Expression3
+ selected true
+ xpos 5706
+ ypos 232
+}
+push 0
+STMap {
+ inputs 2
+ channels rgba
+ uv rgb
+ name STMap5
+ selected true
+ xpos 5706
+ ypos 348
+}

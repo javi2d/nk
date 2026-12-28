@@ -1,0 +1,37 @@
+#! C:/Program Files/Nuke9.0v7/nuke-9.0.7.dll -nx
+version 9.0 v7
+Gizmo {
+}
+ Input {
+  inputs 0
+  name Input1
+  xpos 0
+ }
+ PostageStamp {
+  name PostageStamp1
+  xpos 0
+  ypos 86
+  postage_stamp true
+ }
+set N60001c00 [stack 0]
+push $N60001c00
+ Saturation {
+  saturation 0
+  mode Maximum
+  name Saturation1
+  xpos 117
+  ypos 109
+ }
+ Merge2 {
+  inputs 2
+  operation divide
+  name Merge1
+  xpos 0
+  ypos 203
+ }
+ Output {
+  name Output1
+  xpos 0
+  ypos 300
+ }
+end_group

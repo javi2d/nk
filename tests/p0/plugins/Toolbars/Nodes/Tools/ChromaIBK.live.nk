@@ -1,0 +1,303 @@
+#! C:/Program Files/Nuke17.0v3/nuke-17.0.3.dll -nx
+#write_info Write3 file:"D:/PROYECTOS/DEV/PL_DEV_00_javi2d/render/Daily/daily_PL_DEV_00_javi2d_ibk_casero_v02_Output-sRGB/daily_PL_DEV_00_javi2d_ibk_casero_v02_Output-sRGB.%04d.jpg" format:"2048 1556 1" chans:":rgba.red:rgba.green:rgba.blue:" framerange:"1 100" fps:"0" colorspace:"default (Utility - sRGB - Texture)" datatype:"8 bit" transfer:"unknown" views:"main" colorManagement:"OCIO"
+version 17.0 v3
+LiveGroupInfo {
+ inputs 0
+ gsv  {
+  __default__ {
+  } 
+}
+ addUserKnob {20 User}
+ addUserKnob {7 double}
+ addUserKnob {12 position_2d}
+ addUserKnob {13 position_3d}
+ format "2048 1556 0 0 2048 1556 1 2K_Super_35(full-ap)"
+ proxy_type scale
+ proxy_format "1024 778 0 0 1024 778 1 1K_Super_35(full-ap)"
+ colorManagement OCIO
+ OCIO_config custom
+ customOCIOConfigPath "C:/Program Files/Nuke16.0v5/plugins/OCIOConfigs/configs/aces_1.2/config.ocio"
+ defaultViewerLUT "OCIO LUTs"
+ workingSpaceLUT "ACES - ACEScg"
+ monitorLut "sRGB (ACES)"
+ monitorOutLUT "sRGB (ACES)"
+ int8Lut "Utility - sRGB - Texture"
+ int16Lut "ACES - ACEScc"
+ logLut "Input - ADX - ADX10"
+ floatLut "ACES - ACEScg"
+}
+Input {
+ inputs 0
+ name A
+ xpos -1275
+ ypos -2361
+ number 1
+}
+NoOp {
+ name FG
+ xpos -1275
+ ypos -2206
+ addUserKnob {20 User}
+ addUserKnob {26 NK_TAG l "&darr;" t 1797314928.0903976 +DISABLED T NoOp.py}
+ addUserKnob {20 NoOp.py}
+ addUserKnob {22 press_me l "press me!" -STARTLINE}
+}
+set N8f05200 [stack 0]
+IBKColourV3 {
+ name IBKColourV3_1
+ xpos -1529
+ ypos -2206
+ screen_type green
+}
+push $N8f05200
+IBKGizmoV3 {
+ inputs 2
+ name IBKGizmoV3_2
+ selected false
+ xpos -1529
+ ypos -2090
+ st pick
+ colour {0.2384733558 0.3698582947 0.09173242748}
+ red_weight 0.69
+}
+Input {
+ inputs 0
+ name B
+ xpos -1722
+ ypos -2508
+}
+set N92b7680 [stack 0]
+Shuffle {
+ alpha black
+ name Shuffle2
+ label "\[value in] -> \[value out]"
+ xpos -1722
+ ypos -1868
+}
+Merge2 {
+ inputs 2
+ name Merge3
+ xpos -1529
+ ypos -1649
+}
+cDivide.gizmo {
+ inputs 0
+ name cDivide1
+ xpos -773
+ ypos -2167
+}
+HueShift {
+ color_saturation 2.67
+ name HueShift1
+ xpos -773
+ ypos -2102
+ disable true
+}
+NoOp {
+ name NoOp1
+ xpos -773
+ ypos -2056
+ addUserKnob {20 User}
+ addUserKnob {18 color}
+ color {0.6738482118 1 0.2806557119}
+ addUserKnob {6 color_panelDropped l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 color_panelDropped_1 l "panel dropped state" -STARTLINE +HIDDEN}
+ addUserKnob {6 color_rgb_panelDropped l "panel dropped state" +HIDDEN +STARTLINE}
+ addUserKnob {26 NK_TAG l "&darr;" t 1797314928.0903976 +DISABLED T NoOp.py}
+ addUserKnob {20 NoOp.py}
+ addUserKnob {22 press_me l "press me!" -STARTLINE}
+}
+set N90bfb00 [stack 0]
+cKeyer3D2.gizmo {
+ name cKeyer3D2_3
+ label "\[value layer] "
+ xpos -521
+ ypos -1904
+ layer rgba
+ center {1 0.9091458917 0.5799286962}
+ multiply 0.8
+ gamma 0.48
+}
+push $N90bfb00
+Keyer {
+ invert true
+ operation bluescreen
+ name Keyer2
+ xpos -649
+ ypos -1918
+}
+push 0
+push $N90bfb00
+Keyer {
+ invert true
+ operation redscreen
+ name Keyer1
+ xpos -757
+ ypos -1918
+}
+push $N90bfb00
+cKeyer3D2.gizmo {
+ name cKeyer3D2_4
+ label "\[value layer] "
+ xpos -871
+ ypos -1977
+ layer rgba
+ center {0.6411474943 1 0.2766803801}
+ shuffle_alpha false
+}
+Invert {
+ channels alpha
+ name Invert1
+ xpos -871
+ ypos -1857
+}
+Merge2 {
+ inputs 4+1
+ operation plus
+ name Merge6
+ xpos -871
+ ypos -1779
+}
+set N920a300 [stack 0]
+push $N8f05200
+Saturation {
+ saturation 0
+ mode Maximum
+ name Saturation1
+ xpos -1275
+ ypos -1731
+}
+push $N920a300
+Constant {
+ inputs 0
+ channels rgb
+ color {{cKeyer3D2_4.Expression1.center.r} {cKeyer3D2_4.Expression1.center.g} {cKeyer3D2_4.Expression1.center.b} 1}
+ name Constant1
+ xpos -1174
+ ypos -1851
+}
+set N920ad00 [stack 0]
+push $N920ad00
+push $N90bfb00
+Merge2 {
+ inputs 2
+ operation from
+ name Merge2
+ xpos -1019
+ ypos -2010
+}
+Merge2 {
+ inputs 2+1
+ operation plus
+ name Merge1
+ xpos -1067
+ ypos -1750
+}
+Merge2 {
+ inputs 2
+ operation multiply
+ name Merge7
+ xpos -1275
+ ypos -1636
+}
+Copy {
+ inputs 2
+ from0 rgba.alpha
+ to0 rgba.alpha
+ name Copy1
+ xpos -871
+ ypos -1642
+}
+push $N92b7680
+NoOp {
+ name BG
+ xpos -412
+ ypos -2508
+ addUserKnob {20 User}
+ addUserKnob {26 NK_TAG l "&darr;" t 1797314928.0903976 +DISABLED T NoOp.py}
+ addUserKnob {20 NoOp.py}
+ addUserKnob {22 press_me l "press me!" -STARTLINE}
+}
+Shuffle {
+ alpha black
+ name Shuffle1
+ label "\[value in] -> \[value out]"
+ xpos -412
+ ypos -1918
+}
+Add {
+ value {0 -0.051 0 0}
+ value_panelDropped true
+ name Add1
+ xpos -412
+ ypos -1815
+}
+Merge2 {
+ inputs 2
+ name Merge5
+ xpos -412
+ ypos -1636
+}
+Write {
+ file D:/PROYECTOS/DEV/PL_DEV_00_javi2d/render/Daily/daily_PL_DEV_00_javi2d_ibk_casero_v02_Output-sRGB/daily_PL_DEV_00_javi2d_ibk_casero_v02_Output-sRGB.%04d.jpg
+ proxy D:/PROYECTOS/DEV/PL_DEV_00_javi2d/render/Daily/daily_PL_DEV_00_javi2d_ibk_casero_v02_Output-sRGB/proxy_daily_PL_DEV_00_javi2d_ibk_casero_v02_Output-sRGB.%04d.jpg
+ file_type jpeg
+ _jpeg_quality 1
+ _jpeg_sub_sampling 4:4:4
+ checkHashOnRead false
+ version 1
+ ocioColorspace "ACES - ACEScg"
+ display ACES
+ view sRGB
+ name Write3
+ tile_color 0x999900ff
+ xpos -412
+ ypos -1533
+ addUserKnob {20 User}
+ addUserKnob {1 END_OF_USER_KNOBS l uclass +DISABLED}
+ addUserKnob {20 Management}
+ addUserKnob {6 wm_enable l "" -STARTLINE}
+ wm_enable true
+ addUserKnob {4 wm_category l "" -STARTLINE M {Daily Cache Layer Custom Inplace}}
+ addUserKnob {1 wm_label l "" -STARTLINE}
+ wm_label ibk_casero
+ addUserKnob {26 sep l "" +STARTLINE}
+ addUserKnob {41 link_ext l " " T file_type}
+ addUserKnob {41 link_channels l "" -STARTLINE T channels}
+ addUserKnob {41 link_colorspace l "" +STARTLINE T colorspace}
+ addUserKnob {26 sep0 l "" +STARTLINE}
+ addUserKnob {41 link_file l "" +STARTLINE T file}
+ addUserKnob {41 link_proxy l "" +STARTLINE T proxy}
+ addUserKnob {26 sep2 l "" +STARTLINE}
+ addUserKnob {22 wm_refresh l refresh -STARTLINE}
+ addUserKnob {26 wm_result l "    " -STARTLINE T "<font color=\"AliceBlue\" face=\"Consolas,Lucida,Verdana,Monaco,Arial,Courier,\" size=\"5\">daily_PL_DEV_00_javi2d_ibk_casero_v02_Output-sRGB.%04d.jpg</font>"}
+ addUserKnob {26 sep3 l "" +STARTLINE}
+ addUserKnob {6 wm_overwrite_mode l overwrite -STARTLINE}
+ addUserKnob {6 wm_proxy_mode l proxy -STARTLINE}
+ addUserKnob {26 sep4 l "" +STARTLINE}
+ addUserKnob {6 wm_frange_mode l range -STARTLINE}
+ addUserKnob {1 wm_frame_range l "" -STARTLINE}
+ addUserKnob {26 sep5 l "" +STARTLINE}
+ addUserKnob {41 link_render_dialog l render -STARTLINE T Render}
+}
+Output {
+ name RENDER_OUTPUT
+ tile_color 0x46f900ff
+ label "Tue Aug 25 11:35:49 2020"
+ note_font_color 0xffffffff
+ xpos -412
+ ypos -1383
+}
+push $N8f05200
+cKeyer3D2.gizmo {
+ name cKeyer3D2_2
+ label "\[value layer] "
+ xpos -1158
+ ypos -2080
+ layer rgba
+ center {0.2663079202 0.4143051207 0.1157192141}
+ dis 0.495
+ invert_distance true
+ multiply 1.27
+ gamma 0.835
+}

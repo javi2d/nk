@@ -1,0 +1,20 @@
+Gizmo {
+ addUserKnob {20 User}
+ addUserKnob {26 NK_TAG l "" +STARTLINE +DISABLED T tool.cmd.py}
+ addUserKnob {32 tcl_button +STARTLINE}
+ addUserKnob {22 python_button +STARTLINE}
+ addUserKnob {1 string}
+ addUserKnob {2 filename}
+ addUserKnob {35 menu M {"Hello World from TCL" "display \{return \"It's \[knob name]\"\}" "Hello World from Python" "nuke.message(f\"It's \{nuke.thisNode().name()\}\")" ""}}
+}
+ Input {
+  inputs 0
+  name Input1
+  xpos 0
+ }
+ Output {
+  name Output1
+  xpos 0
+  ypos 300
+ }
+end_group

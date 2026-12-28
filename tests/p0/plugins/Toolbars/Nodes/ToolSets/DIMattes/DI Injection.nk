@@ -1,0 +1,212 @@
+set cut_paste_input [stack 0]
+version 16.0 v6
+Constant {
+inputs 0
+name Constant12
+selected true
+xpos 4957
+ypos 6705
+}
+Dot {
+name Dot4
+selected true
+xpos 4991
+ypos 6814
+}
+set N6c20e000 [stack 0]
+Dot {
+name Dot5
+selected true
+xpos 4991
+ypos 6922
+}
+push $N6c20e000
+Dot {
+inputs 0
+name Dot148
+selected true
+xpos 5135
+ypos 6625
+}
+Cryptomatte {
+pickerAdd {0 0 0 0 0 0 0 0}
+unpremultiply true
+removeChannels true
+name Cryptomatte1
+selected true
+xpos 5101
+ypos 6831
+}
+Group {
+inputs 3
+name ChanCombiner3
+selected true
+xpos 5101
+ypos 6914
+}
+Input {
+inputs 0
+name B
+xpos 252
+ypos -57
+number 2
+}
+Input {
+inputs 0
+name G
+xpos 126
+ypos -61
+number 1
+}
+Input {
+inputs 0
+name R
+xpos 0
+ypos -59
+}
+set N6c209f80 [stack 0]
+push $N6c209f80
+Remove {
+name Remove1
+xpos -198
+ypos -65
+}
+Copy {
+inputs 2
+from0 rgba.alpha
+to0 rgba.red
+bbox B
+name Copy1
+xpos 0
+ypos -3
+}
+Copy {
+inputs 2
+from0 rgba.alpha
+to0 rgba.green
+bbox B
+name Copy2
+xpos 0
+ypos 43
+}
+Copy {
+inputs 2
+from0 rgba.alpha
+to0 rgba.blue
+bbox B
+name Copy3
+xpos 0
+ypos 100
+}
+Output {
+name Output1
+xpos 0
+ypos 300
+}
+end_group
+Dot {
+name Dot121
+selected true
+xpos 5135
+ypos 7022
+}
+push 0
+PostageStamp {
+name Stamp40
+help "Stamps by Adrian Pueyo and Alexey Kuchinski.\nUpdated May 18 2021"
+onCreate "if nuke.GUI:\n    try:\n        import stamps; stamps.wiredOnCreate()\n    except:\n        pass\n"
+knobChanged "import stamps; stamps.wiredKnobChanged()"
+autolabel "nuke.thisNode().knob(\"title\").value()"
+tile_color 0x1000001
+note_font Verdana
+note_font_size 20
+selected true
+xpos 4669
+ypos 6641
+hide_input true
+addUserKnob {20 wired_tab l "Wired Stamp"}
+addUserKnob {26 identifier -STARTLINE +HIDDEN T wired}
+addUserKnob {3 lockCallbacks l "" +STARTLINE +HIDDEN}
+addUserKnob {6 toReconnect -STARTLINE +HIDDEN}
+addUserKnob {1 title l Title: t "Displayed name on the Node Graph for this Stamp and its Anchor.\nIMPORTANT: This is only for display purposes, and is different from the real/internal name of the Stamps."}
+title DIMattes
+addUserKnob {26 prev_title l "" +STARTLINE +HIDDEN T DIMattes}
+addUserKnob {26 tags l Tags: t "Tags of this stamp's Anchor, for information purpose only.\nClick \"show anchor\" to change them." T <i>2D</i>}
+addUserKnob {26 backdrops l Backdrops: t "Labels of backdrop nodes which contain this stamp's Anchor." T "<i>CG RENDERS,COMP</i>"}
+addUserKnob {26 line1 l "" +STARTLINE}
+addUserKnob {6 postageStamp_show l "postage stamp" t "Enable the postage stamp thumbnail in this node.\nYou're seeing this because the class of this node includes the postage_stamp knob." +STARTLINE}
+addUserKnob {26 anchor_label l Anchor: T " "}
+addUserKnob {22 show_anchor l " show anchor " t "Show the properties panel for this Stamp's Anchor." -STARTLINE T stamps.wiredShowAnchor()}
+addUserKnob {22 zoom_anchor l "zoom anchor" t "Navigate to this Stamp's Anchor on the Node Graph." -STARTLINE T stamps.wiredZoomAnchor()}
+addUserKnob {26 stamps_label l Stamps: T " "}
+addUserKnob {22 zoomNext l " zoom next " t "Navigate to this Stamp's next sibling on the Node Graph." -STARTLINE T stamps.wiredZoomNext()}
+addUserKnob {22 selectSimilar l " select similar " t "Select all similar Stamps to this one on the Node Graph." -STARTLINE T stamps.wiredSelectSimilar()}
+addUserKnob {26 space_1 l "" +STARTLINE T " "}
+addUserKnob {26 reconnect_label l Reconnect: t "Reconnect by the stored Anchor name." T " "}
+addUserKnob {22 reconnect_this l this t "Reconnect this Stamp to its Anchor, by its stored Anchor name." -STARTLINE T "n = nuke.thisNode()\ntry:\n    n.setInput(0,nuke.toNode(n.knob(\"anchor\").value()))\nexcept:\n    nuke.message(\"Unable to reconnect.\")\ntry:\n    import stamps\n    stamps.wiredGetStyle(n)\nexcept:\n    pass\n"}
+addUserKnob {22 reconnect_similar l similar t "Reconnect this Stamp and similar ones to their Anchor, by their stored anchor name." -STARTLINE T stamps.wiredReconnectSimilar()}
+addUserKnob {22 reconnect_all l all t "Reconnect all the Stamps to their Anchors, by their stored anchor names." -STARTLINE T stamps.wiredReconnectAll()}
+addUserKnob {26 space_2 l "" +STARTLINE T " "}
+addUserKnob {20 advanced_reconnection l "Advanced Reconnection" n 2}
+addUserKnob {26 reconnect_by_title_label l "<font color=gold>By Title:" t "Reconnect by searching for a matching title." T " "}
+addUserKnob {22 reconnect_by_title_this l this t "Look for an Anchor that shares this Stamp's title, and connect this Stamp to it.\nIMPORTANT: Use this carefully, and only when the normal reconnection doesn't work." -STARTLINE T stamps.wiredReconnectByTitle()}
+addUserKnob {22 reconnect_by_title_similar l similar t "Look for an Anchor that shares this Stamp's title, and connect this Stamp and similar ones to it.\nIMPORTANT: Use this carefully, and only when the normal reconnection doesn't work." -STARTLINE T stamps.wiredReconnectByTitleSimilar()}
+addUserKnob {22 reconnect_by_title_selected l selected t "For each Stamp selected, look for an Anchor that shares its title, and connect to it.\nIMPORTANT: Use this carefully, and only when the normal reconnection doesn't work." -STARTLINE T stamps.wiredReconnectByTitleSelected()}
+addUserKnob {26 reconnect_by_selection_label l "<font color=orangered>By Selection:" t "Force reconnect to a selected Anchor." T " "}
+addUserKnob {22 reconnect_by_selection_this l this t "Force reconnect this Stamp to a selected Anchor, whatever its name or title.\nIMPORTANT: Use this carefully, and only when the normal reconnection doesn't work." -STARTLINE T stamps.wiredReconnectBySelection()}
+addUserKnob {22 reconnect_by_selection_similar l similar t "Force reconnect this Stamp and similar ones to a selected Anchor, whatever its name or title.\nIMPORTANT: Use this carefully, and only when the normal reconnection doesn't work." -STARTLINE T stamps.wiredReconnectBySelectionSimilar()}
+addUserKnob {22 reconnect_by_selection_selected l selected t "Force reconnect all selected Stamps to an also selected Anchor, whatever its name or title.\nIMPORTANT: Use this carefully, and only when the normal reconnection doesn't work." -STARTLINE T stamps.wiredReconnectBySelectionSelected()}
+addUserKnob {1 anchor l Anchor}
+anchor Anchor_164c3126f9
+addUserKnob {6 auto_reconnect_by_title l "<font color=#ED9977>&nbsp; auto-reconnect by title" t "When creating this stamp again (like on copy-paste), auto-reconnect it by title instead of doing it by the saved anchor's name, and auto-turn this off immediately.\nIMPORTANT: Should be off by default. Only use this for setting up templates." +STARTLINE}
+addUserKnob {26 line2 l "" +STARTLINE}
+addUserKnob {22 buttonHelp l Help -STARTLINE T stamps.showHelp()}
+addUserKnob {26 version l " " t "Stamps by Adrian Pueyo and Alexey Kuchinski.\nUpdated May 18 2021." -STARTLINE T "<a href=\"http://www.nukepedia.com/gizmos/other/stamps\" style=\"color:#666;text-decoration: none;\"><span style=\"color:#666\"> <big>Stamps v1.1</big></b></a>"}
+}
+Dot {
+name Dot6
+selected true
+xpos 4703
+ypos 6748
+}
+Remove {
+inputs 0
+operation keep
+channels rgba
+name Remove1
+selected true
+xpos 4813
+ypos 6624
+}
+Copy {
+inputs 2
+from0 -rgba.alpha
+to0 -rgba.alpha
+channels all
+bbox B
+name Copy26
+selected true
+xpos 4813
+ypos 6731
+}
+add_layer {MattesA MattesA.red MattesA.green MattesA.blue MattesA.alpha}
+Shuffle2 {
+inputs 2
+fromInput1 {
+{1}
+B
+A
+}
+out1 MattesA
+fromInput2 {
+{0}
+B
+A
+}
+mappings "4 rgba.red 0 0 MattesA.red 0 0 rgba.green 0 1 MattesA.green 0 1 rgba.blue 0 2 MattesA.blue 0 2 black -1 -1 MattesA.alpha 0 3"
+name set_MattesA
+label "\[value in1]"
+selected true
+xpos 4813
+ypos 7012
+}

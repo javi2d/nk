@@ -1,0 +1,47 @@
+set cut_paste_input [stack 0]
+version 16.0 v6
+push $cut_paste_input
+Dot {
+ name Dot36
+ selected true
+ xpos -183
+ ypos 2914
+}
+set N2469e000 [stack 0]
+add_layer {shd_faceA_01 shd_faceA_01.red shd_faceA_01.green shd_faceA_01.blue}
+Shuffle2 {
+ fromInput1 {
+  {0}
+  B
+ }
+ in1 shd_faceA_01
+ fromInput2 {
+  {0}
+  B
+ }
+ mappings "4 shd_faceA_01.red 0 0 rgba.red 0 0 shd_faceA_01.red 0 0 rgba.green 0 1 shd_faceA_01.red 0 0 rgba.blue 0 2 shd_faceA_01.red 0 0 rgba.alpha 0 3"
+ name Shuffle4
+ label "\[value in1]"
+ selected true
+ xpos -111
+ ypos 2916
+}
+push $N2469e000
+Add {
+ channels rgb
+ value 0.02
+ name Add2
+ selected true
+ xpos -205
+ ypos 2992
+}
+push 0
+Keymix {
+ inputs 3
+ channels rgb
+ bbox B
+ name Keymix2
+ selected true
+ xpos -19
+ ypos 2992
+}

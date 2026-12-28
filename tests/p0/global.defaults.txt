@@ -1,0 +1,79 @@
+Group.double 0.25
+
+
+Root
+.fps 25
+.format HD_1080
+.proxy_type scale
+.proxy_scale 0.5
+.proxy_format HD_720
+
+
+Root
+
+.colorManagement OCIO
+
+# .OCIO_config fn-nuke_cg-config-v2.2.0_aces-v1.3_ocio-v2.4
+
+# .OCIO_config fn-nuke_studio-config-v2.2.0_aces-v1.3_ocio-v2.4
+
+
+
+STMap
+
+.channels rgba
+.uv rgb
+
+
+Viewer.fps 25
+.tile_color 1128481791
+
+
+Reformat.type scale
+
+
+
+Write
+
+.channels all
+.file_type exr
+
+.exr.autocrop true
+.exr.compression DWAA
+.exr.dw_compression_level 100
+
+.jpeg._jpeg_quality .9
+.jpeg._jpeg_sub_sampling 4:4:4
+
+
+Shuffle.label [value in] -> [value in2]
+Shuffle2.label [value in1] -> [value out1]
+
+Blur.label [value size]
+Blur.channels rgba
+
+Grade.channels rgba
+
+Invert.channels alpha
+
+ReadGeo2.abc.frame_rate 25
+ReadGeo2.fbx.frame_rate 25
+
+Camera2
+.frame_rate 25
+.compute_rotation true
+.suppress_dialog true
+
+Camera3
+.frame_rate 25
+.compute_rotation true
+.suppress_dialog true
+
+Grain2.maskgrain false
+
+StickyNote.note_font Consolas
+StickyNote.note_font_size 120
+StickyNote.label "*"
+
+Cryptomatte.unpremultiply true
+Cryptomatte.removeChannels true

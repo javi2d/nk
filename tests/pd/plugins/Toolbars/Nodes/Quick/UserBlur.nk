@@ -1,0 +1,13 @@
+set cut_paste_input [stack 0]
+version 16.0 v6
+push $cut_paste_input
+Blur {
+ channels rgba
+ size 19.5
+ name Blur5
+ label "\[value size]"
+ selected true
+ xpos 68
+ ypos 239
+ addUserKnob {20 UserBlur +INVISIBLE}
+}

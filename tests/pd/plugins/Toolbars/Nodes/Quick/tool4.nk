@@ -1,0 +1,15 @@
+Group {
+ addUserKnob {20 User}
+ addUserKnob {26 NK_TAG l "" +STARTLINE +DISABLED T tool4.cmd.py}
+}
+ Input {
+  inputs 0
+  name Input1
+  xpos 0
+ }
+ Output {
+  name Output1
+  xpos 0
+  ypos 300
+ }
+end_group

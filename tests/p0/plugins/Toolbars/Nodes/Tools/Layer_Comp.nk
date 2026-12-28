@@ -1,0 +1,135 @@
+set cut_paste_input [stack 0]
+version 11.2 v3
+push $cut_paste_input
+Unpremult {
+ channels all
+ name Unpremult3
+ selected true
+ xpos 2939
+ ypos -324
+}
+set N1cecf880 [stack 0]
+add_layer {specular_direct specular_direct.red specular_direct.green specular_direct.blue}
+Shuffle {
+ in specular_direct
+ name Shuffle10
+ label "\[value in]\n"
+ selected true
+ xpos 2431
+ ypos -324
+}
+set N1cecf500 [stack 0]
+Remove {
+ operation keep
+ channels rgb
+ name Remove5
+ selected true
+ xpos 2431
+ ypos -286
+}
+push $N1cecf500
+add_layer {specular_indirect specular_indirect.red specular_indirect.green specular_indirect.blue}
+Shuffle {
+ in specular_indirect
+ name Shuffle11
+ label "\[value in]\n"
+ selected true
+ xpos 2258
+ ypos -324
+}
+set N1cecee00 [stack 0]
+Remove {
+ operation keep
+ channels rgb
+ name Remove6
+ selected true
+ xpos 2258
+ ypos -280
+}
+Merge2 {
+ inputs 2
+ operation plus
+ output rgb
+ name Merge13
+ selected true
+ xpos 2347
+ ypos -231
+}
+Dot {
+ name Dot3
+ selected true
+ xpos 2381
+ ypos -9
+}
+push $N1cecf500
+push $N1cecee00
+Merge2 {
+ inputs 2
+ operation plus
+ output rgb
+ name Merge11
+ selected true
+ xpos 2344
+ ypos -408
+}
+push $N1cecf880
+Remove {
+ operation keep
+ channels rgba
+ name Remove4
+ selected true
+ xpos 2939
+ ypos -272
+}
+Merge2 {
+ inputs 2
+ operation from
+ output rgb
+ name Merge14
+ selected true
+ xpos 2939
+ ypos -231
+}
+Merge2 {
+ inputs 2
+ operation plus
+ output rgb
+ name Merge10
+ selected true
+ xpos 2939
+ ypos -13
+}
+NoOp {
+ name NoOp3
+ selected true
+ xpos 2939
+ ypos 77
+}
+set N8b67500 [stack 0]
+push $N8b67500
+OCIODisplay {
+ colorspace "ACES - ACEScg"
+ display ACES
+ view Rec.709
+ gamma 0.4545454545
+ layer rgb
+ name OCIODisplay3
+ selected true
+ xpos 2829
+ ypos 133
+}
+Copy {
+ inputs 2
+ from0 rgba.alpha
+ to0 rgba.alpha
+ name Copy2
+ selected true
+ xpos 2939
+ ypos 127
+}
+Premult {
+ name Premult5
+ selected true
+ xpos 2939
+ ypos 201
+}

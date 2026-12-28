@@ -1,0 +1,52 @@
+set cut_paste_input [stack 0]
+version 17.0 v3
+push $cut_paste_input
+Group {
+ name Render
+ label "\[value icon]"
+ selected true
+ xpos -40
+ ypos 230
+ icon cmd/RenderConversionTool
+ addUserKnob {20 User}
+ addUserKnob {2 tagname}
+}
+ Input {
+  inputs 0
+  name Input1
+  xpos 0
+ }
+ Write {
+  channels all
+  file_type exr
+  autocrop true
+  compression DWAA
+  dw_compression_level 100
+  first_part rgba
+  ocioColorspace ACEScg
+  display "sRGB - Display"
+  view "ACES 1.0 - SDR Video"
+  name Write1
+  xpos 0
+  ypos 96
+ }
+ Write {
+  channels all
+  file_type exr
+  autocrop true
+  compression DWAA
+  dw_compression_level 100
+  first_part rgba
+  ocioColorspace ACEScg
+  display "sRGB - Display"
+  view "ACES 1.0 - SDR Video"
+  name Write2
+  xpos 0
+  ypos 175
+ }
+ Output {
+  name Output1
+  xpos 0
+  ypos 300
+ }
+end_group

@@ -1,0 +1,147 @@
+set cut_paste_input [stack 0]
+push 0
+push $cut_paste_input
+Group {
+inputs 2
+name CC_Components
+tile_color 0x3175f2ff
+label "\[value note]"
+selected true
+xpos 4094
+ypos 1936
+addUserKnob {20 User l CC}
+addUserKnob {1 note}
+addUserKnob {26 ""}
+addUserKnob {22 reset_all l reset T "with nuke.thisNode():\n    nuke.toNode('master_grade').resetKnobsToDefault()\n    hs = nuke.toNode('master_hs')\n    hs.resetKnobsToDefault()\n    hs\['outgray_panelDropped'].setValue( True )\n\n    mix = nuke.toNode('mix')\n    mix\['which'].setValue(1)" +STARTLINE}
+addUserKnob {22 python_button_1 l "reset luma" -STARTLINE T "with nuke.thisNode():\n    nuke.toNode('master_grade').resetKnobsToDefault()\n"}
+addUserKnob {22 python_button_2 l "reset chroma" -STARTLINE T "with nuke.thisNode():\n    hs = nuke.toNode('master_hs')\n    hs.resetKnobsToDefault()\n    hs\['outgray_panelDropped'].setValue( True )"}
+addUserKnob {26 ""}
+addUserKnob {41 add l offset T master_grade.add}
+addUserKnob {41 black l lift T master_grade.black}
+addUserKnob {41 multiply T master_grade.multiply}
+addUserKnob {41 gamma_1 l gamma T master_grade.gamma}
+addUserKnob {26 ""}
+addUserKnob {41 outgray l tint T master_hs.outgray}
+addUserKnob {41 saturation l sat T master_hs.saturation}
+addUserKnob {41 brightness l exp T master_hs.brightness}
+addUserKnob {26 ""}
+addUserKnob {41 which l mix T mix.which}
+}
+Input {
+ inputs 0
+ name mask
+ xpos 526
+ ypos 274
+ number 1
+}
+Input {
+ inputs 0
+ name img
+ xpos 308
+ ypos -209
+}
+set Nf077ed00 [stack 0]
+Dot {
+ name Dot3
+ xpos 34
+ ypos -205
+}
+set Nf1b73000 [stack 0]
+push $Nf1b73000
+Saturation {
+ saturation 0
+ mode Maximum
+ name Saturation2
+ xpos -140
+ ypos -143
+}
+set Nf07ca800 [stack 0]
+Merge2 {
+ inputs 2
+ operation divide
+ name Merge69
+ xpos 0
+ ypos -143
+}
+HueShift {
+ outgray_panelDropped true
+ name master_hs
+ xpos 0
+ ypos 206
+}
+push $Nf07ca800
+Grade {
+ name master_grade
+ xpos -140
+ ypos 203
+}
+Merge2 {
+ inputs 2
+ operation multiply
+ name Merge1
+ xpos -55
+ ypos 274
+}
+push $Nf077ed00
+Shuffle2 {
+ inputs 2
+ fromInput1 {
+  {1}
+  B
+  A
+ }
+ fromInput2 {
+  {0}
+  B
+  A
+ }
+ in2 alpha
+ mappings "4 rgba.red 0 0 rgba.red 0 0 rgba.green 0 1 rgba.green 0 1 rgba.blue 0 2 rgba.blue 0 2 rgba.alpha 1 0 rgba.alpha 0 3"
+ name shSetRGB
+ label "\[value in1]"
+ xpos 138
+ ypos 268
+}
+set Nf0463700 [stack 0]
+push $Nf077ed00
+Keymix {
+ inputs 3
+ channels rgba
+ bbox B
+ name Keymix1
+ xpos 308
+ ypos 274
+}
+push $Nf0463700
+Switch {
+ inputs 2
+ which {{"\[exists parent.input1]"}}
+ name sw_mask
+ xpos 308
+ ypos 351
+}
+push $Nf077ed00
+Dot {
+ name Dot1
+ xpos 460
+ ypos -205
+}
+Dot {
+ name Dot2
+ xpos 460
+ ypos 414
+}
+Dissolve {
+ inputs 2
+ channels rgb
+ which 1
+ name mix
+ xpos 308
+ ypos 410
+}
+Output {
+ name Output1
+ xpos 308
+ ypos 493
+}
+end_group

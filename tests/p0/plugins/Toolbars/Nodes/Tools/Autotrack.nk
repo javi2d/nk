@@ -1,0 +1,97 @@
+Group {
+ label "\[value frame]"
+ addUserKnob {20 autotrack}
+ addUserKnob {26 NK_TAG l "" +STARTLINE +DISABLED T Autotrack.cmd.py}
+ addUserKnob {26 ""}
+ addUserKnob {12 to1}
+ to1 {50 50}
+ addUserKnob {12 to2}
+ to2 {100 50}
+ addUserKnob {12 to3}
+ to3 {100 100}
+ addUserKnob {12 to4}
+ to4 {50 100}
+ addUserKnob {26 ""}
+ addUserKnob {22 pin T nk.umod.autotrack() +STARTLINE}
+}
+ Input {
+  inputs 0
+  name cam
+  xpos 295
+  ypos -433
+  number 1
+ }
+set Na68d6880 [stack 0]
+push 0
+ Reconcile3D {
+  inputs 2
+  calc_output true
+  output {256 176}
+  name to2_reconcile
+  xpos 239
+  ypos -276
+  disable true
+ }
+push $Na68d6880
+push 0
+ Reconcile3D {
+  inputs 2
+  calc_output true
+  output {256 176}
+  name to3_reconcile
+  xpos 346
+  ypos -274
+  disable true
+ }
+push $Na68d6880
+push 0
+ Reconcile3D {
+  inputs 2
+  calc_output true
+  output {256 176}
+  name to4_reconcile
+  xpos 455
+  ypos -276
+  disable true
+ }
+ Input {
+  inputs 0
+  name img
+  xpos 272
+  ypos -198
+ }
+set Na68d6d00 [stack 0]
+ Output {
+  name Output1
+  xpos 272
+  ypos -86
+ }
+push $Na68d6d00
+add_layer {P P.red P.green P.blue P.alpha P.X P.Y P.Z P.x pw.g pw.b P.y P.z P.X P.Y P.Z P.R P.G P.B pw.alpha pw.r N.red N.green N.blue P.other}
+ Shuffle2 {
+  fromInput1 {
+   {0}
+   B
+  }
+  in1 P
+  fromInput2 {
+   {0}
+   B
+  }
+  mappings "4 P.red 0 0 rgba.red 0 0 P.green 0 1 rgba.green 0 1 P.blue 0 2 rgba.blue 0 2 P.alpha 0 3 rgba.alpha 0 3"
+  name sampler
+  xpos 410
+  ypos -198
+ }
+push $Na68d6880
+push 0
+ Reconcile3D {
+  inputs 2
+  calc_output true
+  output {520 140.5}
+  name to1_reconcile
+  xpos 119
+  ypos -279
+  disable true
+ }
+end_group
