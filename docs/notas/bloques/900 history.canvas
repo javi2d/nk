@@ -1,0 +1,7 @@
+{
+	"nodes":[
+		{"id":"0238f820a53bb196","type":"text","text":"Hacer un activate history. Activa los callbacks necesarios y genera los menus ","x":-560,"y":-700,"width":438,"height":265},
+		{"id":"605e5dc594929634","x":-560,"y":-380,"width":572,"height":447,"type":"text","text":"```python\n\nnk.HISTORY_TAG\n\nnk.history.archive_script( script_path )\nnk.history.archive_render_script( node )\n\nnk.history.load_snapshot( node )\n\nnk.history.get_history_scripts( sel[-1] if sel else None  )\n\n\n\n\n\n\n\n\n\n\n\n```"}
+	],
+	"edges":[]
+}

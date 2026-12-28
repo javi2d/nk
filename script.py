@@ -1,5 +1,5 @@
 
-
+'Extension functions'
 
 import logging
 log = logging.getLogger(__name__)
@@ -19,7 +19,12 @@ from contextlib import contextmanager
 
 LAST_SCRIPT_CLOSED = None
 
-__mod__ = mdl.uber.uberModule()
+BRACKETS_FIXED = False
+
+
+__mod__ = mdl.uberModule()
+
+
 
 
 
@@ -37,14 +42,21 @@ __mod__ = mdl.uber.uberModule()
 
 def script_path():
 	
-	name = nuke.tcl( 'value root.name' )
-	return mdl.shell( name.strip() ) if name else None
+	path = nuke.tcl( 'value root.name' )  #or '$NUKE_TEMP_DIR/.autosave'
+
+	return mdl.shell( path ) if path else None
 
 
-def script_changed():
+# def script_name():
+
+# 	path = __mod__.script_path()
+# 	return path.basename() if path else 'untitled'
+
+
+
+# def script_changed():
 	
-	return nuke.root().modified()
-
+# 	return nuke.root().modified()
 
 
 def script_close():
@@ -55,77 +67,24 @@ def script_close():
 	if not root_name and not root_modified:
 
 		script = __mod__.LAST_SCRIPT_CLOSED or nuke.recentFile(1)
-		nuke.scriptOpen( script )
+
+		if script:
+			nuke.scriptOpen( script )
 
 	else:
 
 		if root_name:
 			__mod__.LAST_SCRIPT_CLOSED = root_name
 
-		with nk.utils.undo_disabled():
+		with __mod__.undo_disabled():
 			nuke.scriptClose()
 
-
+		
 
 def script_clear():
 
-	with nk.utils.undo_disabled():
+	with __mod__.undo_disabled():
 		nuke.scriptClear()
-
-
-
-
-
-def read_script_name( script_path ):
-
-	fsh = mdl.shell( script_path , delegated = 1 )
-
-	active = False
-
-	lines = 0
-
-	try:
-
-		for line in fsh.readlines():
-
-			if line.strip().startswith('Root {'):
-				
-				active = True
-
-			if active:
-
-				if lines > 3:
-
-					return None
-
-				elif line.strip().startswith('name '):
-
-					name_value = line.strip().replace( 'name ', '' ).strip()
-
-					if not name_value:
-					
-						return None
-
-					src = mdl.shell( name_value )
-		
-					return src
-
-				else:
-
-					lines += 1
-
-					continue
-
-	except:
-
-		return
-
-		# log.warn( f'Unable to read file : {fsh}')
-
-
-
-			
-
 
 
 
@@ -146,23 +105,96 @@ def import_nodes( path ):
 
 	path = mdl.shell( path , delegated = 1 )
 
-	group = nuke.createNode( 'Group' )
+	with nuke.lastHitGroup():
 
-	group.setName( 'IMPORT_SCRIPT' )
-	group['label'].setValue( path.basename() )
-	group['tile_color'].setValue( 0x880093ff )
+		group = nuke.createNode( 'Group' )
+
+		group.setName( 'IMPORT_SCRIPT' )
+		group['label'].setValue( path.basename() )
+		group['tile_color'].setValue( 0x880093ff )
 
 	with group:
 
-		nuke.nodePaste( path )
-
-		'TODO mover todos los nodos la diff entre el output y el centro'
-
+		nuke.scriptSource( path )
 
 		nuke.zoomToFitSelected()
 		nuke.nodeCopy('%clipboard%')
 
 	return group
+
+
+
+
+ ######  ######## ##       ########  ######  ######## 
+##    ## ##       ##       ##       ##    ##    ##    
+##       ##       ##       ##       ##          ##    
+ ######  ######   ##       ######   ##          ##    
+	  ## ##       ##       ##       ##          ##    
+##    ## ##       ##       ##       ##    ##    ##    
+ ######  ######## ######## ########  ######     ##    
+
+
+def select_only( nodes ):
+
+	__mod__.clear_selection()
+
+	[ n.setSelected( True ) for n in nodes ]	
+
+
+
+def set_selected( nodes  ):
+
+	[ n.setSelected( True ) for n in nodes ]
+
+
+# @mdl.clock.performance
+def clear_selection():
+
+	'recursive no funciona, lo hace solo en el currentGroup'
+
+	for n in nuke.selectedNodes(): #recursive = recursive
+		n.setSelected(False)
+
+
+
+def select_dependent( *nodes ):
+	
+	'Add dependent nodes to selection'
+
+	nodes = nodes or nuke.selectedNodes()
+
+	__mod__.clear_selection()
+
+	for n in nodes:
+
+		deps = nk.node.deps( n )
+
+		__mod__.set_selected( deps )
+
+	return nuke.selectedNodes()
+
+
+
+def select_connected():
+
+	'Select connected nodes '
+
+	nuke.selectConnectedNodes()
+
+
+'By attribute'
+
+def select_same_color():
+	return nuke.selectSimilar( nuke.MATCH_COLOR )
+
+
+def select_same_class():
+	return  nuke.selectSimilar( nuke.MATCH_CLASS )
+
+
+def select_same_label():
+	return nuke.selectSimilar( nuke.MATCH_LABEL )
+
 
 
 
@@ -178,86 +210,141 @@ def import_nodes( path ):
 
 
 
-def get_script_header():
 
-	'get the current script header up to the root node'
 
-	script_path = nk.script.script_path()
+def export_dependencies(  trg  , *nodes  ):
+
+	cur_sel = nuke.selectedNodes()
+
+	'Permitir solo a nivel de root'
+
+	try:
+
+		__mod__.select_dependent( *nodes )
+
+		__mod__.export_selected( trg  )
+
+	finally:
+
+		__mod__.select_only( cur_sel )
+
+
+
+def export_selected( trg , include_root = True ):
+
+	'Export selected nodes + root to trg'
+
+	trg = mdl.shell( trg , delegated = 1 )
+
+	# for n in nuke.selectedNodes(recursive=True):
+	# 	if n.parent() != nuke.root():
+	# 		n.setSelected(False)
+
+	script = __mod__.selection_to_script()
+
+	if include_root:
+
+		script = __mod__.root_to_script() + script
+
+	trg.parent().mkdir()
+
+	trg.write( script )
+
+	log.debug( f'Export Selected Nodes:\n\t{trg}\n' )
+
+	return True
+
+
+
+
+def root_to_script():
+
+	root_flags = ( nuke.TO_SCRIPT | nuke.WRITE_USER_KNOB_DEFS | 
+				nuke.WRITE_NON_DEFAULT_ONLY | nuke.WRITE_ALL )
+
+	return "Root {\n" + nuke.root().writeKnobs( root_flags ) + "\n}\n"
+
+
+def selection_to_script():
+
+	nuke.nodeCopy('%clipboard%')
+	clipboard = nk.pyside.QtGui.QGuiApplication.clipboard().text()
+
+	return clipboard
+
+
+
+def group_to_script():
+
+	script = __mod__.selection_to_script()
 
 	active = False
+	ingroup = False
 
-	header = ''
+	lines = []
 
-	for line in script_path.readlines():
+	for line in script.splitlines():
 
-		header += line
+		if line == 'Group {':
 
-		if line == 'Root {\n':
 			active = True
+			ingroup = True
 
-		if line == '}\n' and active:
-			break
+		if line == '}':
 
-	return header		
+			ingroup = False
+
+		if ingroup:
+
+			lstrip = line.strip()
+			targets = 'name','selected','xpos','ypos'
+			if lstrip.startswith( targets ):
+				continue
+
+		if active:
+			lines.append( line )
+
+	script = '\n'.join( lines )
+	return script
 
 
 
+def gizmo_to_script():
 
-def export_selected_nodes( path ):
+	script = __mod__.group_to_script().replace('Group {' , 'Gizmo {' , 1 )
 
-	'Export selected nodes + root to path'
-
-	path = mdl.shell( path , delegated = 1 )
-
-	script = __mod__.get_script_header()
-
-	if nuke.selectedNodes():
-
-		nuke.nodeCopy('%clipboard%')
-		script += nk.pyside.QtGui.QGuiApplication.clipboard().text()
-
-	assert script , 'Nothing to save'
-
-	with path.w() as f:
-
-		f.write( script )
-
-		return True
+	return script
 
 
 
 
-def export_dependent_nodes( node , trg ):
 
-	'export dependent nodes of <node> to trg file'
 
-	deps = nk.node.deps( node )
+def deps_hash(  node ):
 
-	output_nodes = [ n for n in deps if n.Class() == 'Output' ]
+	'Permitir solo a nivel de root'
 
-	assert not output_nodes, 'No output node allowed in export'
+	# with nuke.lastHitGroup():
 
-	out = nuke.nodes.Output( 
-		name = 'Output',
-		tile_color = 0x721f96ff, #green
-		note_font_color = '4294967295', #white
-		label = str( time.asctime() )
+	cur_sel = nuke.selectedNodes()
 
-		)
+	try:
 
-	out.setInput( 0 , node )
+		__mod__.select_dependent( node )
 
-	nk.node.copy_location( node , out , 0 , 120 )	
+		node.setSelected( False )
 
-	deps.append( out )
+		deps = nuke.selectedNodes()
 
-	[ n.setSelected(True) for n in deps ]	
+		if deps:
 
-	__mod__.export_selected_nodes( trg )
+			script = __mod__.selection_to_script()
 
-	nuke.delete( out )
+			return str( hash( script ) )
 
-	node.selectOnly()
+	finally:
+
+		__mod__.select_only( cur_sel )
 
 
 
@@ -267,62 +354,157 @@ def export_dependent_nodes( node , trg ):
 
 
 
- #######  ##      ## ##    ## ######## ########   ######  ##     ## #### ########  
-##     ## ##  ##  ## ###   ## ##       ##     ## ##    ## ##     ##  ##  ##     ## 
-##     ## ##  ##  ## ####  ## ##       ##     ## ##       ##     ##  ##  ##     ## 
-##     ## ##  ##  ## ## ## ## ######   ########   ######  #########  ##  ########  
-##     ## ##  ##  ## ##  #### ##       ##   ##         ## ##     ##  ##  ##        
-##     ## ##  ##  ## ##   ### ##       ##    ##  ##    ## ##     ##  ##  ##        
- #######   ###  ###  ##    ## ######## ##     ##  ######  ##     ## #### ##        
+##     ## ##    ## ########   #######  
+##     ## ###   ## ##     ## ##     ## 
+##     ## ####  ## ##     ## ##     ## 
+##     ## ## ## ## ##     ## ##     ## 
+##     ## ##  #### ##     ## ##     ## 
+##     ## ##   ### ##     ## ##     ## 
+ #######  ##    ## ########   #######  
 
 
 
-def script_release_ownership():
 
-	script_path = nk.script.script_path()	
+
+
+
+# @contextmanager
+# def undo_group():
+
+# 	undo = nuke.Undo()
+
+# 	undo.begin()
+# 	try:
+# 		yield undo
+# 	except:
+# 		undo.cancel()
+# 		raise
+# 	finally:
+# 		undo.end()
+
+
+@contextmanager
+def undo_block():
+
+	undo = nuke.Undo()
+
+	undo.begin()
+	try:
+		yield
+	finally:
+		undo.cancel()   # siempre deshace, tanto si hay error como si no
+
+
+@contextmanager
+def undo_disabled():
+
+	undo = nuke.Undo()
+
+	undo.begin()
+	undo.disable()
+	try:
+		yield undo
+	except:
+		undo.cancel()
+		raise
+	finally:
+		undo.enable()
+		undo.end()
+
+
+
+
+
+##     ## ######## #### ##        ###### 
+##     ##    ##     ##  ##       ##    ##
+##     ##    ##     ##  ##       ##      
+##     ##    ##     ##  ##        ###### 
+##     ##    ##     ##  ##             ##
+##     ##    ##     ##  ##       ##    ##
+ #######     ##    #### ########  ###### 
+
+
+def fix_brackets():
 	
-	if script_path:
+	'esto se usa en root.onCreate()'
 
-		script_path.release_ownership()
+	if nuke.GUI and not __mod__.BRACKETS_FIXED:
 
-	# nuke.toNode('preferences')['DAGBackColor'].setValue( 825307647 )
+		from hiero.ui import findMenuAction
+		cmds = 'Previous Pane','Next Pane','Previous Tab','Next Tab'
+		[ findMenuAction( cmd ).setShortcut( nk.pyside.QtGui.QKeySequence() ) for cmd in cmds ]
 
-	# return __mod__.script_owned()
-
-
-
-def script_owned():
-
-	script_path = nk.script.script_path()
-
-	dag_color = 825307647 # owned
-
-	if script_path:
-		
-		owned = script_path.owned( claim = True )
-
-		if not owned: 
-			dag_color = 1041437183
-
-	else:
-		'no script path'
-		owned = True
-
-	nuke.toNode('preferences')['DAGBackColor'].setValue( dag_color )	
-
-	return owned
+		__mod__.BRACKETS_FIXED = True	
 
 
-def script_claim_ownership():
 
-	script_path = nk.script.script_path()
+
+
+# @nk.cmd( 'Nuke/nk_script_tester' , shortcut = 'F1' )
+# def tester():
+
+# 	pos = None
+
+# 	with __mod__.undo_block():
+
+# 		n = nuke.createNode( 'Dot' )
+# 		pos = n.xpos(), n.ypos()
+
+# 	print( pos )
+
+
+'esta funcion se puede hacer para tener la info basica para reeemplazar nodos'
+
+def click_info():
+
+	selected = nuke.selectedNodes()
+	n = nuke.createNode( 'Dot' )
+	xpos = n.xpos()
+	ypos = n.ypos()
+	conn = n.input(0)
+	nuke.undo()
+	[n.setSelected(True) for n in selected ]
+	return conn , xpos , ypos
+
+
+
+'group'
+def selection_centroid():
+
+	nodes = nuke.selectedNodes()
+
+	assert nodes, 'No selected nodes'
+
+	xpos = sum( [ n.xpos() for n in nodes ] )/len(nodes)
+	ypos = sum( [ n.ypos() for n in nodes ] )/len(nodes)
+
+	return xpos,ypos
+
+
+
+
+
+
+# @nk.cmd( 'Nuke/nk_script_tester' , shortcut = 'F1' )
+# def tester():
+
+# 	trg = mdl.shell( 'hello.jpg' )
+
+# 	__mod__.capture_viewer( trg )
+
+
+
+def capture_viewer( trg ):
 	
-	if not __mod__.script_owned():
+	'capture viewer frame'
+	viewer = nuke.activeViewer().node()
+	viewer.capture( trg + '.jpg' )
 
-		if nuke.ask( f'File locked by {script_path.owner()} , unlock?' ):
-			script_path.grab_ownership()
-	
-	return __mod__.script_owned()
+
+
+def rgb2hex( r = 0 , g = 0 , b = 0 ):
+
+	return int('%02x%02x%02x%02x' % (r*255,g*255,b*255,1),16)
 
 
 

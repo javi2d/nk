@@ -1,0 +1,18 @@
+{
+	"nodes":[
+		{"id":"0af0bcb991493764","x":-620,"y":-400,"width":444,"height":242,"type":"group","label":"multishot"},
+		{"id":"2ac6883dd47d715c","type":"text","text":"shot","x":-600,"y":-238,"width":104,"height":60},
+		{"id":"b6c074e72491f661","type":"text","text":"shot","x":-452,"y":-238,"width":104,"height":60},
+		{"id":"a53d7341e4ed492b","type":"text","text":"shot","x":-300,"y":-238,"width":104,"height":60},
+		{"id":"b6786a6240670b60","type":"text","text":"seq shot","x":-464,"y":-382,"width":129,"height":60},
+		{"id":"52ae8865cbb65e0b","type":"text","text":"shot","x":-100,"y":-238,"width":104,"height":60},
+		{"id":"3c24e5c7a7a75ebd","x":-673,"y":-100,"width":250,"height":60,"type":"text","text":"disk structure"},
+		{"id":"8cdcc298da8869cf","type":"text","text":"tasks & outputs","x":-673,"y":0,"width":250,"height":60},
+		{"id":"05fdd34adb0f2d8f","type":"text","text":"blender 101","x":-673,"y":100,"width":250,"height":60}
+	],
+	"edges":[
+		{"id":"027bc95f7141ba51","fromNode":"b6786a6240670b60","fromSide":"bottom","toNode":"2ac6883dd47d715c","toSide":"top"},
+		{"id":"215553cea2035e18","fromNode":"b6786a6240670b60","fromSide":"bottom","toNode":"b6c074e72491f661","toSide":"top"},
+		{"id":"8475d17534aa2c8d","fromNode":"b6786a6240670b60","fromSide":"bottom","toNode":"a53d7341e4ed492b","toSide":"top"}
+	]
+}

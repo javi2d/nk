@@ -1,0 +1,18 @@
+{
+	"nodes":[
+		{"id":"86199eecfc39085f","type":"text","text":"```python\n@cmd( route , **kwargs )\n\n@nk.cmd( 'Nodes/Image/GroupLoader')\ndef group_loader_cmd():\n\t...\n@nk.cmd( 'Nuke/Edit/SearchReplace' , shortcut = 'ctrl+shift+f' )\ndef search_replace_panel():\n\t...\n\n@nk.cmd( f'Nuke/Panels/{ucls}')\ndef create_panel_c():\n\t...\n\n\nRevisar este, el formato no está claro\n\n@nk.cmd( f'Nuke/Panels/')\ndef create_panel_c():\n```","x":-741,"y":-960,"width":626,"height":520},
+		{"id":"b7914f30842bae4d","type":"text","text":"```python\n\ncmd.add_command( route , cmd , **kwargs )\n\ncmd.add_separator( route , **kwargs )\n\ncmd.add_menu( route , **kwargs )\n\n\nPoner ejemplos\n\nnk.cmd.add_command( 'Nuke/*Dev/Reload', lambda: nk.pipeline.reload() , shortcut = 'alt+q' )\t\n```","x":-741,"y":-410,"width":626,"height":441},
+		{"id":"3d39fbb8d4b1d9be","type":"text","text":"Hacer un ejemplo en el que se genere una tool que permita al usuario guardar tools en un directorio especifico","x":100,"y":440,"width":400,"height":220},
+		{"id":"8841f8b8cb9efd80","type":"text","text":"Hablar de Legacy","x":96,"y":722,"width":250,"height":60},
+		{"id":"52fe325c40975871","type":"text","text":"Revisar si se utiliza lo de cargar un directorio como menu ","x":-741,"y":-1060,"width":658,"height":60},
+		{"id":"69133a7d262fbfe4","type":"text","text":"```python\nimport nuke\nimport mdl\nimport nk\n\nparams = { \n\t\n\t'label'     : '',\n\t'shortcut' : '',\n\t'tooltip'  : '',\n\n}\n\ndef invoke( %s ):\n\tpass\n\n\n```","x":-725,"y":72,"width":610,"height":616},
+		{"id":"8ad0d90419166a14","type":"text","text":"# Context\n\n```python\n\nnk.cmd.mod\n\n['nk_tool_path']\n\n```\n\nInvoke inyecta el path al .py en el tooltip del node name\n\nEsto permite incluso saber \n\n","x":1120,"y":-960,"width":407,"height":641},
+		{"id":"787a386a97316710","type":"text","text":"Protocolo de tool\n\nConsolidar las dos tools a Dev \n\n","x":1120,"y":-300,"width":407,"height":520},
+		{"id":"8765435161ccaad4","type":"text","text":"# TODO cmd\n\nDONE Añadir automaticamente el knob de filename a todos los nodos\n\nProbar non reachable commands\n\nDefinir al usuario donde se establecen los comandos por el tema de GUI","x":186,"y":-960,"width":520,"height":520},
+		{"id":"2f25dab65da402c5","type":"text","text":"```python\nnk.cmd.remove_command( route , propagate = False )\n```","x":186,"y":-410,"width":520,"height":141},
+		{"id":"27e9089646759c60","type":"text","text":"```python\nnk.cmd.load_folder( root_folder , menu = '' )\n\n```","x":186,"y":-240,"width":520,"height":200},
+		{"id":"d0a0891a9319ad47","type":"text","text":"```python\nnk.cmd.load_folder( root_folder , menu = '' )\n\n```","x":186,"y":0,"width":520,"height":200},
+		{"id":"9628ede8f10ba2ce","type":"text","text":"# Bitacora\n\nExportando gizmos con nk.script.export_as_gizmo( '../Nodes/Dev' )\n\nPaso 1 : Exportar como tool o como gizmo\n\nnk.pipeline.export_as_tool()\nnk.pipeline.export_as_gizmo()\n\nEsto añadirá si es necesario el knob de command path oculto\n\nPaso 2 : Escribir una funcion\n\nPaso 3 : Acceder a esa funcion mediante `nk.cmd.mod().fun()` o derivados\n\n","x":186,"y":-1720,"width":854,"height":435}
+	],
+	"edges":[]
+}

@@ -1,125 +1,409 @@
 
 
+
 import logging
 log = logging.getLogger(__name__)
 
+import os
 import sys
 import time
 
-
-import nuke
-import nukescripts
-
 import mdl
+import nuke
 import nk
 
 from contextlib import contextmanager
 
 
 
-__mod__ = mdl.uber.uberModule()
+
+IN_FOCUS = []
+
+
+__mod__ = mdl.uberModule()
 
 
 
 
-##     ## ######## #### ##        ######  
-##     ##    ##     ##  ##       ##    ## 
-##     ##    ##     ##  ##       ##       
-##     ##    ##     ##  ##        ######  
-##     ##    ##     ##  ##             ## 
-##     ##    ##     ##  ##       ##    ## 
- #######     ##    #### ########  ######  
+
+
+def active_node():
+
+
+	print( nuke.root().shown() )
+
+
+	if nuke.root().shown():
+
+		return nuke.root()
+
+	else:
+
+		op = nuke.openPanels()
+
+		print( op )
+
+		if op:
+
+			with nuke.thisGroup():
+
+				return nuke.toNode( op[-1] )
 
 
 
 
-def write_knobs( node = None ):
 
-	node = node or nuke.thisNode()
 
-	return node.writeKnobs( nuke.WRITE_ALL | nuke.TO_VALUE | nuke.WRITE_USER_KNOB_DEFS | nuke.WRITE_NON_DEFAULT_ONLY )
+
+
+# class Node:
+
+
+# 	def __getattr__( self , att ):
+
+# 		return nuke.thisNode()[ att ].value()
+
+# 	def __setattr__( self , att , value ):
+
+# 		knob = nuke.thisNode()[ att ]
+# 		knob.setValue( value )
+
+
+
+
+
+'Esto cuelga nuke si se hace con el root abierto'
+
+# def active_nodes():
+
+# 	return [ nuke.toNode( name) for name in nuke.openPanels() ]
+
+
+# def active_node():
+
+# 	return nuke.toNode( nuke.openPanels()[-1] )
+
+
+ ######   ########   #######  ##     ## ########   ######  
+##    ##  ##     ## ##     ## ##     ## ##     ## ##    ## 
+##        ##     ## ##     ## ##     ## ##     ## ##       
+##   #### ########  ##     ## ##     ## ########   ######  
+##    ##  ##   ##   ##     ## ##     ## ##              ## 
+##    ##  ##    ##  ##     ## ##     ## ##        ##    ## 
+ ######   ##     ##  #######   #######  ##         ######  
+
+
+@contextmanager
+def parent( node = None ):
+
+	node = nuke.thisNode()
+
+	node.parent().begin()
+
+	try:
+
+		yield
+
+	finally:
+
+		node.parent().end()
+
+
+
+
+
+
+
+
+
+ #######  ########   ######  
+##     ## ##     ## ##    ## 
+##     ## ##     ## ##       
+##     ## ########   ######  
+##     ## ##              ## 
+##     ## ##        ##    ## 
+ #######  ##         ######  
+
+
+def set_focus(  kname ):
+
+	node = nuke.thisNode()
+
+	key = nk.script.script_path() , node.fullName()
+
+	if key in __mod__.IN_FOCUS:
+		return
+
+	__mod__.IN_FOCUS.append( key )
+
+	def thread():
+
+		time.sleep( .1 )
+
+		node[ kname ].clearFlag(0)
+
+	mdl.mp.daemon( thread ).start()
+
+
+
+def copy_location( src_node , trg_node , xoffset = 0 , yoffset = 0  ):
+
+	trg_node.setXpos( src_node.xpos() + xoffset )
+	trg_node.setYpos( src_node.ypos() + yoffset )
 
 
 
 def reload( node ):
 
+	if node.locked(): return
+
 	reload_knob = node.knob( 'reload' )
 
-	if reload_knob: reload_knob.execute()
+	if reload_knob:
+		reload_knob.execute()
 
-	return node
+	__mod__.update_autolabel( node )
+
+	return node	
 
 
-IN_FOCUS = []
+
+def update_autolabel( node ):
+ 	
+	node = node or nuke.thisNode()
+
+	label = node['label']
 
 
-def set_focus( kname  , always = False ):
+	# value = label.value().rstrip()
+	# label.setValue( value )
 
-	node = nuke.thisNode()
+	label.fromScript( label.toScript() )
 
-	knob = node[ kname ]
 
-	if not knob: return
 
-	def focus( knob = knob ):
+########  ########    ###    ########  ######## ########   ######  
+##     ## ##         ## ##   ##     ## ##       ##     ## ##    ## 
+##     ## ##        ##   ##  ##     ## ##       ##     ## ##       
+########  ######   ##     ## ##     ## ######   ########   ######  
+##   ##   ##       ######### ##     ## ##       ##   ##         ## 
+##    ##  ##       ##     ## ##     ## ##       ##    ##  ##    ## 
+##     ## ######## ##     ## ########  ######## ##     ##  ######  
+
+
+
+def same_path( path , filter , group = None ):
+
+	'returns a list of readers with same path'
+
+	readers = nuke.allNodes( filter , group ) if group else nuke.allNodes( filter , recurseGroups = True )
+
+	readers = [ r for r in readers if nuke.filename(r) == path ]
+
+	return readers
+
+
+def read_from_write( wnode , frange = None , last_version = True , duplicate = True  ):
+
+	path = nuke.filename( wnode )
+
+	if not path:
+		raise IOError( f'No such path in node {wnode.fullName()}' )
+
+	path = mdl.shell( path )
+
+	if last_version:
+		path = path.last_version()
+
+
+	with wnode.parent():
+
+		readers = __mod__.same_path( path , 'Read' , wnode.parent() )
 		
-		nuke.executeInMainThread( lambda: knob.setFlag(0) )
-
-	mdl.mp.thread( focus ).start()
-
-	return
+		if not duplicate and readers: 
+			return None
 
 
+		pattern = f'{path} {frange or wnode.frameRange()}'
 
-	# #key = nuke.fromNode( node ) , kname
+		rnode = nuke.nodes.Read() #, inpanel = False 
 
-	# key = hash( node )
+		rnode['file'].fromUserText( pattern )
 
-	# if key not in IN_FOCUS:
+		rnode.setXpos( wnode.xpos() + 100 )
+		rnode.setYpos( wnode.ypos()  )
 
-	# 	def focus( knob = knob ):
-			
-	# 		nuke.executeInMainThread( lambda: knob.setFlag(0) )
+		# rnode.autoplace()
 
-	# 	IN_FOCUS.append( key )
-
-	# 	mdl.mp.thread( focus ).start()
+		return rnode
 
 
 
-def copy_location( source , target , xoffset = 0 , yoffset = 0  ):
+def relink( node = None ):
 
-	target.setXpos( source.xpos() + xoffset )
-	target.setYpos( source.ypos() + yoffset )
+	script_path = nk.script.script_path()
 
+	default = script_path.parent() + '/' if script_path else '' 
 
+	root = nuke.getFilename( 'Search Root' ,  pattern = '*/' , default = default )
 
+	if not root: return
 
+	root = mdl.shell( root )
 
-########  ########    ###    ########  ######## ########  
-##     ## ##         ## ##   ##     ## ##       ##     ## 
-##     ## ##        ##   ##  ##     ## ##       ##     ## 
-########  ######   ##     ## ##     ## ######   ########  
-##   ##   ##       ######### ##     ## ##       ##   ##   
-##    ##  ##       ##     ## ##     ## ##       ##    ##  
-##     ## ######## ##     ## ########  ######## ##     ## 
+	chains = []
 
+	for P,D,F in root.walk():
 
-
-
-def is_reader( node ):
-
-	return node.Class() in nk.READERS
+		chains += [ P(d) for d in D ]
 
 
-def all_readers( recursive = False ):
+	readers = [ node ] if node else [ n for n in nuke.allNodes( recurseGroups = True ) if n.Class() in nk.READERS ]
 
-	return [ n for n in nuke.allNodes( recurseGroups = recursive ) if __mod__.is_reader(n) ]
+	for n in readers:
+
+		if not n.hasError(): continue
+
+		knob = nuke.getReadFileKnob( n )
+
+		path = nuke.filename( n )
+
+		if not path: continue
+
+		# print( path.tail() )
+
+		# continue
+
+		'TODO Ampliar el tail para reconocer mas chunks en caso que haya varios matches'
+
+		path = mdl.shell( path )
+
+		matches = [ p for p in chains if p.endswith( '/' + path.parent().name() ) ]
+
+		if len( matches ) == 1: 
+
+			knob.setValue( f'{matches[0]}/{path.basename()}'  )
+
+
+
+##    ## ##    ##  #######  ########   ######  
+##   ##  ###   ## ##     ## ##     ## ##    ## 
+##  ##   ####  ## ##     ## ##     ## ##       
+#####    ## ## ## ##     ## ########   ######  
+##  ##   ##  #### ##     ## ##     ##       ## 
+##   ##  ##   ### ##     ## ##     ## ##    ## 
+##    ## ##    ##  #######  ########   ######  
+
+
+''
+
+
+
+def hide_system_knobs( node = None ):
+
+	for k in node.allKnobs():
+
+		if isinstance( k , nuke.Tab_Knob ):
+
+			print( k.label() or '---' )
+
+
+
+		# if isinstance( k , nuke.Tab_Knob ) and k.name() == 'User':
+		# 	break
+
+		# k.setFlag( nuke.INVISIBLE )	
+
+
+def show_hidden_knobs( node ):
+
+	for k in node.allKnobs():
+
+		k.clearFlag( nuke.INVISIBLE )	
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+##     ##    ###    ##       ##     ## ########  ######  
+##     ##   ## ##   ##       ##     ## ##       ##    ## 
+##     ##  ##   ##  ##       ##     ## ##       ##       
+##     ## ##     ## ##       ##     ## ######    ######  
+ ##   ##  ######### ##       ##     ## ##             ## 
+  ## ##   ##     ## ##       ##     ## ##       ##    ## 
+   ###    ##     ## ########  #######  ########  ######  
+
+
+
+def active_file_knob( node ):
+
+	targets = ['proxy','file'] if nuke.root().proxy() else ['file','proxy']  
+
+	active = None
+
+	for kname in targets:
+
+		if kname in node.knobs():
+
+			knob = node[kname]
+
+			if knob.value():
+
+				active = knob 
+				break
+
+	return active	
+
+
+
+def filename( node , replace = False ): # proxy_mode = None , 
+
+		if replace:
+			fn = nuke.filename( node ,  replace = nuke.REPLACE )
+		else:
+			fn = nuke.filename( node )
+
+		if fn:
+			return mdl.shell( fn )
+
+
+
+
+def frames( node ):
+
+	'Return list of single filenames of sequence'
+
+	pattern = __mod__.filename( node )
+
+	if pattern:
+
+		# norm_path = pattern.normalize_padding()
+		# frames = [ mdl.shell( norm_path % f ) for f in node.frameRange() ] if '%' in norm_path else [ pattern ]
+		
+		frames = pattern.seq_frames( node.frameRange() )
+
+	else:
+
+		frames = []
+
+	return frames
+
+
+
 
 
 def file_knobs( node ):
 
-	for knob in [ k for k in node.allKnobs() if k.Class() == 'File_Knob']:
+	for knob in [ k for k in node.allKnobs() if k.Class() == 'File_Knob' and k.name() in 'file proxy'.split() ]:
 
 		value = knob.getText().strip()
 
@@ -132,6 +416,9 @@ def file_knobs( node ):
 
 
 
+def write_knobs( node ):
+
+	return node.writeKnobs( nuke.WRITE_ALL | nuke.TO_SCRIPT | nuke.TO_VALUE | nuke.WRITE_USER_KNOB_DEFS | nuke.WRITE_NON_DEFAULT_ONLY )
 
 
 
@@ -139,35 +426,68 @@ def file_knobs( node ):
 
 
 
-########     ###    ######## ##     ## 
-##     ##   ## ##      ##    ##     ## 
-##     ##  ##   ##     ##    ##     ## 
-########  ##     ##    ##    ######### 
-##        #########    ##    ##     ## 
-##        ##     ##    ##    ##     ## 
-##        ##     ##    ##    ##     ## 
+
+
+##     ## ######## ########   ######  ####  #######  ##    ## 
+##     ## ##       ##     ## ##    ##  ##  ##     ## ###   ## 
+##     ## ##       ##     ## ##        ##  ##     ## ####  ## 
+##     ## ######   ########   ######   ##  ##     ## ## ## ## 
+ ##   ##  ##       ##   ##         ##  ##  ##     ## ##  #### 
+  ## ##   ##       ##    ##  ##    ##  ##  ##     ## ##   ### 
+   ###    ######## ##     ##  ######  ####  #######  ##    ## 
 
 
 
-def swap_paths( node ):
 
-	frange = str( node.frameRange() )
 
-	f = node['file'].value().strip()
-	p = node['proxy'].value().strip()
+# def set_node_version( node , version ):
 
-	node['file'].fromUserText( f'{p} {frange}')
-	node['proxy'].fromUserText( f'{f} {frange}' )
+# 	knobs = [ ( k , k.value() ) for k in node.allKnobs() if k.name() in ('file','proxy') and k.value() ]
+
+# 	for knob,value in knobs:
+
+# 		new_value = mdl.shell( value ).set_version( version )
+
+# 		node.readKnobs( '%s {%s}' % ( knob.name() , new_value  ) )
+
+
+def increment_node_version( node ):
+
+	active = __mod__.active_file_knob( node )
+
+	if not active: return
+
+	fn = mdl.shell( active.value() )
+
+	node.readKnobs( '%s {%s}' % ( active.name() , fn.increment_version()  ) )	
+
+	return node
 
 
 
 def next_node_version( node ):
 
-	fn = nk.node.filename( node )
-	
-	next_version = fn.next_version().get_version()
+	active = __mod__.active_file_knob( node )
 
-	__mod__.set_node_version( node , next_version )
+	if not active: return
+
+	fn = mdl.shell( active.value() )
+
+	node.readKnobs( '%s {%s}' % ( active.name() , fn.next_version()  ) )	
+
+	return node
+
+
+
+def decrement_node_version( node ):
+
+	active = __mod__.active_file_knob( node )
+
+	if not active: return
+
+	fn = mdl.shell( active.value() )
+
+	node.readKnobs( '%s {%s}' % ( active.name() , fn.decrement_version()  ) )	
 
 	return node
 
@@ -175,89 +495,33 @@ def next_node_version( node ):
 
 def prev_node_version( node ):
 
+	active = __mod__.active_file_knob( node )
 
-	fn = nk.node.filename( node )
-	
-	prev_version = fn.prev_version().get_version()
+	if not active: return
 
-	__mod__.set_node_version( node , prev_version )
+	fn = mdl.shell( active.value() )
+
+	node.readKnobs( '%s {%s}' % ( active.name() , fn.prev_version()  ) )	
 
 	return node
 
 
 
-def set_node_version( node , version ):
-
-	knobs = [ ( k , k.value() ) for k in node.allKnobs() if k.name() in ('file','proxy') and k.value() ]
-
-	for knob,value in knobs:
-
-		new_value = mdl.shell( value ).set_version( version )
-
-		node.readKnobs( '%s {%s}' % ( knob.name() , new_value  ) )
 
 
 
 
-
-def filename( node ,  proxy_mode = None , replace = False ):
-		
-	'return active filename of node'
-
-	root = nuke.root()
-	
-	proxy_mode = root.proxy() if proxy_mode == None else proxy_mode
-
-	with nk.render.proxy_mode( proxy_mode ):
-
-		if replace:
-			
-			fn = nuke.filename( node ,  replace = nuke.REPLACE )
-		
-		else:
-			fn = nuke.filename( node )
-
-		if fn:
-			return mdl.shell( fn )
-		else: 
-			None
-
-
-def frames( node ):
-
-	'Return list of single filenames of sequence'
-
-	pattern = nk.node.filename( node )
-
-	if pattern:
-
-		# norm_path = pattern.normalize_padding()
-
-		# frames = [ mdl.shell( norm_path % f ) for f in node.frameRange() ] if '%' in norm_path else [ pattern ]
-
-		frames = pattern.seq_frames( node.frameRange() )
-
-
-	else:
-
-		frames = []
-
-	return frames
+########  ######## ########   ######  
+##     ## ##       ##     ## ##    ## 
+##     ## ##       ##     ## ##       
+##     ## ######   ########   ######  
+##     ## ##       ##              ## 
+##     ## ##       ##        ##    ## 
+########  ######## ##         ######  
 
 
 
-
-
-
- ######   #######  ##    ## ##    ## 
-##    ## ##     ## ###   ## ###   ## 
-##       ##     ## ####  ## ####  ## 
-##       ##     ## ## ## ## ## ## ## 
-##       ##     ## ##  #### ##  #### 
-##    ## ##     ## ##   ### ##   ### 
- ######   #######  ##    ## ##    ## 
-
-
+'deps'
 
 
 def deps( node ):
@@ -270,7 +534,7 @@ def deps( node ):
 
 		node = nodes.pop()
 		result.append( node )
-		deps = node.dependencies( nuke.INPUTS | nuke.HIDDEN_INPUTS | nuke.EXPRESSIONS ) #
+		deps = node.dependencies() # nuke.INPUTS | nuke.HIDDEN_INPUTS | nuke.EXPRESSIONS
 		new = [ n for n in deps if n not in result + nodes ]
 		nodes.extend( new )
 
@@ -283,172 +547,47 @@ def viewer_deps():
 	viewer = nuke.activeViewer()
 
 	if not viewer:
-
 		return []
 
-	nodes = [ viewer.node() ]
+	return __mod__.deps( viewer.node() )
 
-	result = []
 
-	while nodes:
 
-		node = nodes.pop()
-		result.append( node )
-		deps = node.dependencies( nuke.INPUTS | nuke.HIDDEN_INPUTS ) #
-		new = [ n for n in deps if n not in result + nodes ]
-		nodes.extend( new )
 
-	return result
 
+##     ##    ###     ######  ##     ## 
+##     ##   ## ##   ##    ## ##     ## 
+##     ##  ##   ##  ##       ##     ## 
+######### ##     ##  ######  ######### 
+##     ## #########       ## ##     ## 
+##     ## ##     ## ##    ## ##     ## 
+##     ## ##     ##  ######  ##     ## 
 
 
-def select_dependent( nodes = None ):
-	
-	'Add dependent nodes to selection'
 
-	nodes = nodes or nuke.selectedNodes()
+def deps_hash( node ):
 
-	result = []
+	# deps = __mod__.deps( node )[1:]
 
-	for n in nodes:
+	deps = []
 
-		deps = nk.node.deps( n )
-		
-		__mod__.set_selected( deps )
+	for dep in __mod__.deps( node )[1:]:
 
+		deps.append( dep )
 
-	return nuke.selectedNodes()	
+		if dep.Class() == 'Group':
 
+			# deps += __mod__.deps( dep.output() )[1:]
+			
+			'Esto es mucho mas rapido'
 
+			deps += dep.nodes()
 
 
-def select_connected():
+	serialize =  lambda node: node.writeKnobs(  nuke.TO_SCRIPT  | nuke.WRITE_USER_KNOB_DEFS | nuke.WRITE_NON_DEFAULT_ONLY )
 
-	'Select connected nodes '
+	deps = tuple( f'{n.fullName()} {serialize(n)}' for n in deps )
 
-	nuke.selectConnectedNodes()
-
-
-
-
-def get_connected():
-
-	with __mod__.unselection():
-		
-		__mod__.select_connected()
-		
-		nodes = nuke.selectedNodes()
-
-	return nodes
-	
-
-
-
-
-
-
-
- ######     ###    ##     ## ######## 
-##    ##   ## ##   ###   ### ##       
-##        ##   ##  #### #### ##       
- ######  ##     ## ## ### ## ######   
-      ## ######### ##     ## ##       
-##    ## ##     ## ##     ## ##       
- ######  ##     ## ##     ## ######## 
-
-
-
-'By attribute'
-
-def select_same_color():
-	return nuke.selectSimilar( nuke.MATCH_COLOR )
-
-
-def get_same_color():
-
-	with __mod__.unselection():
-		
-		__mod__.select_same_color()
-		
-		nodes = nuke.selectedNodes()
-
-	return nodes
-
-
-def select_same_class():
-	return  nuke.selectSimilar( nuke.MATCH_CLASS )
-
-def select_same_label():
-	return nuke.selectSimilar( nuke.MATCH_LABEL )
-
-
-
-
-
- ######  ######## ##       ########  ######  ######## ####  #######  ##    ## 
-##    ## ##       ##       ##       ##    ##    ##     ##  ##     ## ###   ## 
-##       ##       ##       ##       ##          ##     ##  ##     ## ####  ## 
- ######  ######   ##       ######   ##          ##     ##  ##     ## ## ## ## 
-	 ## ##       ##       ##       ##          ##     ##  ##     ## ##  #### 
-##    ## ##       ##       ##       ##    ##    ##     ##  ##     ## ##   ### 
- ######  ######## ######## ########  ######     ##    ####  #######  ##    ## 
-
-
-@contextmanager
-def unselection():
-
-	'Hacemos una operacion sin eliminar la seleccion actual'
-
-	cur_sel = nuke.selectedNodes()
-	
-	__mod__.clear_selection()
-	try:
-		yield
-	except:
-		raise
-	finally:
-		__mod__.clear_selection()
-		__mod__.set_selected( cur_sel )
-
-
-def clear_selection():
-
-	nuke.selectAll()
-	nuke.invertSelection()
-
-
-
-def set_selected( nodes ):
-
-	[ n.setSelected( True ) for n in nodes ]
-
-
-
-def select_in_error( recursive = False ):
-
-	nodes = __mod__.get_in_error( recursive = recursive )
-
-	__mod__.clear_selection()
-	__mod__.set_selected( nodes )
-	
-
-def get_in_error( recursive = False ):
-
-	nodes = [ n for n in nuke.allNodes( recurseGroups = recursive ) if n.hasError() ]
-
-	return nodes
-
-'??? revisar la utilidad de esta funcion'
-def readers_in_error( recursive = True ):
-
-	cond = lambda n: n.hasError() and nuke.filename( n ) 
-	error = [ n for n in nuke.allNodes( recurseGroups = recursive ) if cond(n) ]
-	return error
-
-
-
-
-
-
+	return str( hash(deps) )
 
 

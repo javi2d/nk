@@ -16,16 +16,12 @@ import os
 import sys
 import time
 
-
 import inspect
+import types
+import functools
 
 
-'''
-'''
-
-
-# APPLIED_CALLBACKS = []
-
+import nukescripts
 
 
 def __call__( self, cbname , *nodeClasses ):
@@ -35,8 +31,10 @@ def __call__( self, cbname , *nodeClasses ):
 	return deco
 
 
-__mod__ = mdl.uber.uberModule()
 
+
+
+__mod__ = mdl.uberModule()
 
 
    ###    ########  ########  
@@ -48,22 +46,88 @@ __mod__ = mdl.uber.uberModule()
 ##     ## ########  ########  
 
 
-
 def add_callback( fun , cbname , *nodeClasses ):
-	
-	nodeClasses = nodeClasses or [ None ]
 
-	mod_name  = inspect.getmodule( fun ).__name__
-	fun_name  = fun.__name__
+	'Definir callbacks de funciones estaticas'
+
+	if '.<locals>.' in fun.__qualname__:
+
+		raise RuntimeError( 'Unreachable function' )
+
+	mod = inspect.getmodule( fun )
+
+	nodeClasses = nodeClasses or [ None ]
 	
-	route = mod_name , fun_name
+	route = fun.__module__ , fun.__qualname__
 
 	for ncls in nodeClasses:
-		
-		'apply callback'
-		__mod__.apply_callback( cbname , ncls , route )
+	
+		__mod__.register_callback( cbname , ncls , route )
 
 	return fun	
+
+
+
+########  ########  ######   ####  ######  ######## ######## ########  
+##     ## ##       ##    ##   ##  ##    ##    ##    ##       ##     ## 
+##     ## ##       ##         ##  ##          ##    ##       ##     ## 
+########  ######   ##   ####  ##   ######     ##    ######   ########  
+##   ##   ##       ##    ##   ##        ##    ##    ##       ##   ##   
+##    ##  ##       ##    ##   ##  ##    ##    ##    ##       ##    ##  
+##     ## ########  ######   ####  ######     ##    ######## ##     ## 
+
+
+'register'
+
+def register_callback( cbname , ucls , route ):
+
+	ncls = ucls.split('.')[-2] if ucls and '.' in ucls else ucls
+
+	'Este registro se hace con la ncls'
+
+	ROUTES = nk.USER_CALLBACKS.setdefault( cbname , {} ).setdefault( ucls , [] )
+	if route not in ROUTES:
+		ROUTES.append( route )
+
+
+	'La definicion de los callbacks se hace con la ncls, no tiene sentido aplicar un cb a la ucls'
+
+	if cbname == 'dropData':
+		ADDER = nukescripts.drop.addDropDataCallback
+	else:
+		ADDER  = vars( nuke ).get( 'add' + cbname[0].upper() + cbname[1:] , None )
+		assert ADDER , f'Invalid defined callback name -> {cbname}'	
+
+
+	params = inspect.signature(ADDER).parameters
+
+	if ncls == None or 'nodeClass' not in params:
+
+		ADDER( callback_wrapper( cbname ) )
+
+	else:
+		
+		ADDER( callback_wrapper( cbname ) , nodeClass = ncls )
+
+
+	removed = __mod__.cleanup_callbacks()
+
+	# if removed:
+
+	# 	log.debug( f'*cb {ncls} : {cbname} {route}' )
+
+	# else:
+
+	# 	log.debug( f'\n\n\t+cb {ncls} : {cbname} {route}\n' )
+
+
+def callback_wrapper( cbname  ): # = cbname 
+
+	def nk_generic_callback( *args , **kwargs ):
+
+		return nk.events.generic_callback( cbname , *args , **kwargs )
+
+	return nk_generic_callback
 
 
    ###    ########  ########  ##       ##    ## 
@@ -75,292 +139,133 @@ def add_callback( fun , cbname , *nodeClasses ):
 ##     ## ##        ##        ########    ##    
 
 
+def apply_callbacks( ucls , umod ):
 
-def current_applied_callbacks( cbname , ncls ):
+	cbs = []
 
-	container  = vars( nuke ).get( cbname + 's' , {} )
-	return [ c for c in container.get( ncls , [] ) if c[0].__name__ == 'nk_generic_callback' ]
+	'aplica los callbacks encontrados en contexto a la ucls'	
+	for cbname,fun in vars( umod ).items():
 
+		if isinstance( fun , types.FunctionType) and cbname in __mod__.nuke_callbacks():
 
-def apply_callback( cbname , ncls , route = None ):
+			route = fun.__module__ , fun.__qualname__
+			
+			nk.callback.register_callback( cbname , ucls , route )				
 
+			cbs.append( cbname )
 
-	# if ncls == 'Panel': ncls == 'PanelNode'
-	
-	ADDER  = vars( nuke ).get( 'add' + cbname[0].upper() + cbname[1:] , None )
-	
-	assert ADDER , f'Invalid callback name -> {cbname}'	
+	return cbs
 
-	params = inspect.signature( ADDER ).parameters
 
-	CALLBACKS = nk.USER_CALLBACKS.setdefault( cbname , {} )
 
-	'register callback'
-	ROUTES = CALLBACKS.setdefault( ncls , [] )
+ ######   #######  ##       ##       ########  ######  ######## 
+##    ## ##     ## ##       ##       ##       ##    ##    ##    
+##       ##     ## ##       ##       ##       ##          ##    
+##       ##     ## ##       ##       ######   ##          ##    
+##       ##     ## ##       ##       ##       ##          ##    
+##    ## ##     ## ##       ##       ##       ##    ##    ##    
+ ######   #######  ######## ######## ########  ######     ##    
 
-	if route and route not in ROUTES:
-		ROUTES.append(  route )
 
+def collect_callbacks( ucls , cbname  ):
 
-	if 'nodeClass' in params:
-		ncls = ncls or params['nodeClass'].default
+	'get callback chain'
 
-	if __mod__.current_applied_callbacks( cbname , '*' ):
-		log.debug( f' ~cb *.{cbname} (already applied)' )
-		return 	
+	CHAIN = []
 
-	if __mod__.current_applied_callbacks( cbname , ncls ):
-		log.debug( f' ~cb {ncls}.{cbname} (already applied)' )
-		return
-
-
-	if ncls == '*':
-
-		'cleanup'
-
-		container  = vars( nuke ).get( cbname + 's' , {} )
-
-		for callbacks in container.values():
-
-			matches = [ c for c in callbacks if c[0].__name__ == 'nk_generic_callback' ]
-
-			if matches: 
-
-				log.debug( f'Removing single callbacks for {cbname} (override by *)' )
-
-			callbacks[:] = [ c for c in callbacks if c not in matches ]
-
-
-	'apply callback if not present'
-
-	def callback_wrapper( cbname = cbname  ):
-
-		def nk_generic_callback( *args , **kwargs ):
-			return nk.callback.generic_callback( cbname , *args , **kwargs )
-
-		return nk_generic_callback
-
-
-	'add callback'
-
-	ADDER  = vars( nuke ).get( 'add' + cbname[0].upper() + cbname[1:] , None )
-	assert ADDER , f'Invalid callback name -> {cbname}'	
-
-
-	if 'nodeClass' in params:
-
-		ncls = ncls or params['nodeClass'].default
-
-		ADDER( callback_wrapper() , nodeClass = ncls )
-
-
-	else:
-
-		ADDER( callback_wrapper() )
-
-
-	log.debug( f' +cb {ncls}.{cbname} ' )
-
-
-# def callback_wrapper( cbname ):
-
-# 	cbname = cbname
-
-# 	def nk_generic_callback( *args , **kwargs ):
-# 		return nk.callback.generic_callback( cbname , *args , **kwargs )
-
-# 	return nk_generic_callback
-
-
-
-
-
-
-
- ######   ######## ##    ## ######## ########  ####  ######  
-##    ##  ##       ###   ## ##       ##     ##  ##  ##    ## 
-##        ##       ####  ## ##       ##     ##  ##  ##       
-##   #### ######   ## ## ## ######   ########   ##  ##       
-##    ##  ##       ##  #### ##       ##   ##    ##  ##       
-##    ##  ##       ##   ### ##       ##    ##   ##  ##    ## 
- ######   ######## ##    ## ######## ##     ## ####  ######  
-
-
-# if nuke.GUI:
-
-
-def global_onCreate():
-
-	node = nuke.thisNode()
-
-	ncls = nuke.thisClass()
-
-	ucls = nk.ACTIVE_UCLS or nuke.value( nk.SEP_NAME , '' ) or ncls
-
-	if ucls not in nk.USER_CLASSES or node.locked() or node.isClone():
-		return
-
-	nk.BUILDING = True
-	try:
-		'Do rebuild node on Panels'
-		nk.nscript.build_node( node , ncls , ucls )
-
-	finally:	
-		nk.BUILDING = False	
-
-__mod__.add_callback( global_onCreate ,  'onCreate' ,'*'  )		
-
-
-def root_onCreate():
-
-	nk.ROOT_OFFLINE = False
-	lapse = time.time() - nk.ROOT_LAPSE
-	log.info( f' >> ROOT ONLINE {lapse:.04f}s' )
-
-__mod__.add_callback( root_onCreate ,  'onCreate' , 'Root'  )	
-
-
-
-def root_onDestroy():
-
-	nk.ROOT_OFFLINE = True
-	nk.ROOT_LAPSE = time.time()
-	log.info( f' >> ROOT OFFLINE' )
-
-__mod__.add_callback( root_onDestroy ,  'onDestroy' , 'Root'  )			
-
-
-
-def generic_callback( cbname , *args , **kwargs ):
-
-
-	kname = None
-
-	if cbname == 'knobChanged':
-
-		'knobChanged micro filter' 
+	for node_cls in [ None , '*' , ucls ]:
 		
-		kname = nuke.thisKnob().name()
+		CHAIN += nk.USER_CALLBACKS.get( cbname , {} ).get( node_cls , [] ) 
 
-		if nk.BUILDING or nk.ROOT_OFFLINE:
-			return
+	if not CHAIN: return None	
 
-		if kname in ( 'xpos' , 'ypos'  , 'selected' ): # and not node.shown():
-			return
+	# if len( CHAIN ) > 1:
 
+	# log.debug( f'CHAIN: {ucls} {cbname}:\n\n-> {CHAIN}\n' )
 
-	node = nuke.thisNode()
-	ncls = nuke.thisClass()
-
-	ucls = nk.ACTIVE_UCLS or nuke.value( nk.SEP_NAME , '' ) or ncls
-
-	callbacks = __mod__.get_callbacks( cbname , ncls , ucls , kname )
-
-	# log.debug( f'generic >> {(cbname , ncls , ucls , nk.USER_CLASSES)}' )
-
-	res = [ cb( *args , **kwargs ) for cb in callbacks ]
-
-	if cbname == 'autolabel': # and nk.AUTOLABEL:
-
-		results = tuple( r for r in res if r )
-
-		if not results:
-			return None
-
-		return __mod__.build_autolabel( results )
-
-
-	else:
-
-		return res[-1] if res else None
-
-
-
-def build_autolabel( results ):
-
-	node = nuke.thisNode()
-	
-	_name = nk.label( node.fullName() , bold = True  )
-
-	_res = '\n'.join( results )
-
-	node_label = node.knob('label')
-
-	node_label_value = node_label.evaluate() if node_label else ''
-
-	node_label_value = node_label_value or ''
-
-	if node_label_value.strip():
-
-		_ulabel = nk.label(  node_label_value , bg = 'DarkSlateGray' )
-
-	label = nk.label.join_locals()
-
-	label = f'<div style="white-space:nowrap;text-align:center;">{label}</div>'  #overflow: hidden;
-
-	return label
-
-
-
-def get_callbacks(  cbname , ncls , ucls , kname = None ):
-
-
-	if mdl.DEVMODE:
-
-		'devmode module update'
-
-		ucls_path = nk.nscript.get_ucls_path( ucls )
-		
-		if ucls_path:
-
-			ucls_path.module_update()
-
-
-	ROUTES = nk.USER_CALLBACKS.get( cbname , {} )
-
-	deps = nk.nscript.get_ucls_dependencies( ucls ) or [ ucls ]
-
-	CHAIN = ROUTES.get( None , [] ) + ROUTES.get( '*' , [] )
-
-	for dep in deps:
-		CHAIN += ROUTES.get( dep , [] )
-
-	if not CHAIN:
-		return []
+	'resolve callbacks'
 
 	callbacks = []
 
-	for mod_name , fun_name in CHAIN:
+	for modname , cbname in CHAIN:
 
-		mod = sys.modules[mod_name]
+		'La recopilacion de callbacks no actualiza el mod'
 
-		'node callbacks'
+		umod = sys.modules[ modname ]
+		cb = getattr( umod , cbname , None )
 
-		if kname:
+		if not cb:
 
-			callbacks.append( getattr( mod , kname , None ) )
+			log.warn( f'Not found callback funcion {cbname} in module {modname}. Revise this, it should be found.' )
+			continue
 
-		callbacks.append( getattr( mod , fun_name , None ) )		
+		callbacks.append( cb )
+
+		if cbname == 'knobChanged': # and route.startswith('UserNode.'):
+
+			kname = nuke.thisKnob().name()
+			cb = getattr( umod , kname , None )
+			if cb: callbacks.append( cb )
 
 	callbacks = [ k for k in callbacks if k ]
 
-	res = list( dict.fromkeys(callbacks) )
-
-	return res
+	return callbacks
 
 
 
-
-
-
-
-
-
-
+ ######  ##       ########    ###    ##    ## ##     ## ########  
+##    ## ##       ##         ## ##   ###   ## ##     ## ##     ## 
+##       ##       ##        ##   ##  ####  ## ##     ## ##     ## 
+##       ##       ######   ##     ## ## ## ## ##     ## ########  
+##       ##       ##       ######### ##  #### ##     ## ##        
+##    ## ##       ##       ##     ## ##   ### ##     ## ##        
+ ######  ######## ######## ##     ## ##    ##  #######  ##        
 
 
 
 
+'remove duplicates'	
+
+def cleanup_callbacks():
+
+	removed = []
+
+	for cbn , cbs in __mod__.nuke_callbacks().items():
+
+		if cbs and isinstance( cbs , dict ):
+
+			global_matches = [ i for i in cbs.get( '*' , [] ) if i[0].__name__ == 'nk_generic_callback' ]
+
+			for k,v in cbs.items():
+
+				matches = [ i for i in v if i[0].__name__ == 'nk_generic_callback' ]
+
+				if k == '*':
+
+					remove = matches[1:]
+
+				else:
+
+					remove = matches if global_matches else matches[1:]
+
+				removed += [ v.remove( i ) for i in remove ]		
+
+		elif cbs and isinstance( cbs , list ):
+
+			if isinstance( cbs[0] , tuple ):
+
+				matches = [ i for i in cbs if i[0].__name__ == 'nk_generic_callback' ]
+
+			else:
+
+				matches = [ f for f in cbs if f.__name__ == 'nk_generic_callback' ]			
+
+
+			if matches:
+
+				removed += [ cbs.remove(i) for i in matches[1:] ]					
+
+	return removed
 
 
 
@@ -370,19 +275,108 @@ def get_callbacks(  cbname , ncls , ucls , kname = None ):
 
 
 
+ #######  ########  ######## #### ##     ## #### ######## ######## 
+##     ## ##     ##    ##     ##  ###   ###  ##       ##  ##       
+##     ## ##     ##    ##     ##  #### ####  ##      ##   ##       
+##     ## ########     ##     ##  ## ### ##  ##     ##    ######   
+##     ## ##           ##     ##  ##     ##  ##    ##     ##       
+##     ## ##           ##     ##  ##     ##  ##   ##      ##       
+ #######  ##           ##    #### ##     ## #### ######## ######## 
+
+
+
+def disable_knobChanged( timeout ):
+
+	'Temporal disable knobchangeds'
+
+	def thread():
+
+		time.sleep( timeout )
+
+		nuke.knobChangeds.update( nk.KNOBCHANGEDS )
+
+		log.debug( ' [!] Restored knobChangeds' )
+
+
+	if nuke.knobChangeds:
+
+		nk.KNOBCHANGEDS = nuke.knobChangeds.copy()
+
+		nuke.knobChangeds.clear()
+
+		# log.warn( ' [!] Disabled knobChangeds' )
+
+		mdl.mp.delegated_daemon( 'Disable_KnobChangeds' , thread )		
+
+
+def filter_knobChanged():
+
+	# if nk.ROOT_OFFLINE:
+	# 	return True
+
+	node = nuke.thisNode()
+
+	kname = nuke.thisKnob().name()
+
+	if kname in 'xpos ypos selected'.split():
+
+		if len( node.parent().selectedNodes() ) > 2:
+
+			nk.callback.disable_knobChanged( 1 )
+			return True	
+
+	if kname in 'xpos ypos'.split():
+
+		if not mdl.clock.elapsed( .5 ):
+			return True
+
+	return False
 
 
 
 
 
 
+##    ## ##    ##     ######  ########   ######  
+###   ## ##   ##     ##    ## ##     ## ##    ## 
+####  ## ##  ##      ##       ##     ## ##       
+## ## ## #####       ##       ########   ######  
+##  #### ##  ##      ##       ##     ##       ## 
+##   ### ##   ##     ##    ## ##     ## ##    ## 
+##    ## ##    ##     ######  ########   ######  
 
 
 
 
+def nuke_callbacks():
+
+	'Return all the available callback types defined in nuke'
+
+	cbs = {}
+
+	for att,val in vars( nuke.callbacks).items():
+
+		if att.startswith('__'): continue
+
+		if isinstance( val , dict ):
+
+			if att.startswith('_'): att = att[1:]
+
+			if att == 'renderProgresses': att = 'renderProgresss'
+
+			att = att[:-1]
+
+			cbs[ att ] = val
+
+		elif isinstance( val , list ):
+
+			att = att[:-1]
+
+			cbs[ att ] = val			
 
 
+	cbs['defaultColorspaceMapper'] = nuke.colorspaces.defaultLUTMappers  #dict
 
+	cbs['dropData'] = nukescripts.drop._gDropDataCallbacks # list		
 
-
-
+	return cbs

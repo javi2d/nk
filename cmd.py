@@ -1,3 +1,4 @@
+	
 
 
 'logging'
@@ -7,66 +8,119 @@ log = logging.getLogger(__name__)
 
 import os
 import sys
+
 import mdl
 import nuke
-import pprint
-import inspect
-
 import nk
 
+import pprint
+import inspect
+import types
+import re
 
-TOOLBAR_NAMES  = [ 'Nuke','Window','Nodes','Properties','Animation','Viewer','Node Graph','Axis']
+import tomllib
 
-ITEM_KEYWORD_ARGS = ['shortcut' , 'icon' , 'tooltip' , 'index' , 'readonly' , 'shortcutContext' 'tag', 'tagTarget', 'node']  # 'name' , 'command' ,
+from contextlib import contextmanager
+
+
+# shortcutContext = 2 
+
+MENU_NAMES = [ 'Nuke','Properties','Animation','Viewer','Node Graph' ] # , 'Windows' ,'Axis'
+
+TOOLBAR_NAMES = [ 'Nodes' ]
+
+
+ITEM_KEYWORD_ARGS = [ 'shortcut' , 'icon' , 'tooltip' , 'index' , 'readonly' , 'shortcutContext' , 'tag', 'tagTarget', 'node' ]  # 'name' , 'command' ,
+
 MENU_KEYWORD_ARGS = [ 'name' , 'icon' , 'tooltip' , 'index' ] 
 
 
-COMMANDS = []
+ACTIVE_ROUTE = []
 
-LAST_INVOKE = None
-
-MODULES = {}
+ACTIVE_PLUGIN = [] 
 
 
-import __main__
+SHORTCUTS = {}
 
 
 
-def __call__( self , route , delegated = 0 , **kwargs ):
+def __call__( self , route , **kwargs ):
 
-	return __mod__.command( route , delegated = 1 , **kwargs )
-
-
-
-__mod__ = mdl.uber.uberModule()
+	return __mod__.command_decorator( route , **kwargs )
 
 
+__mod__ = mdl.uberModule()
 
-'decorator'
-def command( route , delegated = 0 , **kwargs ):
+
+
+
+
+
+
+
+
+ ######     ###    ##       ##       
+##    ##   ## ##   ##       ##       
+##        ##   ##  ##       ##       
+##       ##     ## ##       ##       
+##       ######### ##       ##       
+##    ## ##     ## ##       ##       
+ ######  ##     ## ######## ######## 
+
+
+
+def command_decorator( route , **kwargs ):
+
 
 	'Decorador para convertir una funcion en comando' 'TODO' 'revisar que esta funcion funciona en todos los contextos'
 
-	mod = mdl.uber.module( 1 + delegated )  # 
-
-	def deco( fun , mod = mod ):
+	def deco( fun , route = route , kwargs = kwargs ):
 		
-		toolbar,tail = route.split('/',1)
+		if not nuke.GUI:
+			return fun
 
-		if tail.endswith('/'):
-			tail = '%s/%s' % ( tail[:-1] , fun_name )
-
-		def launcher( mod = mod , fun = fun  ):
+		def launcher( fun = fun  ):
 			
-			mod  = getattr( mod , '__mod__' , mod )
+			'revisar esto, revisar con funciones anidadas'
 
-			def invoke():
+			mod = inspect.getmodule( fun )
 
-				return getattr( mod , fun.__name__ )()
+			msg = f'{route} -> {mod.__name__}.{fun.__name__}()'
+
+			def invoke( route = '' , shortcut = '' ):
+
+				if mod:
+					
+					log.info( f' @cmd: >> {msg}' )
+					res = getattr( mod , fun.__name__ )()
+
+				else:
+					
+					log.info( f' @cmd: (static) >> {msg}' )
+					res = fun()
+
+				log.info( f' @cmd: << {msg}' )
+
+				return res
+
 
 			return invoke
 
-		nuke.toolbar( toolbar ).addCommand( tail , launcher() , **kwargs )			
+
+		# sep = False
+		# if route.endswith('_'):
+		# 	'remove last char'
+		# 	route = route[:-1]
+		# 	sep = True
+
+		if route.endswith('/'):
+			route = '%s/%s' % ( route[:-1] , fun.__name__ )
+
+		__mod__.add_command( route , launcher() , **kwargs )
+
+		# if sep:
+
+		# 	__mod__.add_separator( route.rsplit('/',1)[0] )
 
 		return fun
 
@@ -74,206 +128,290 @@ def command( route , delegated = 0 , **kwargs ):
 
 
 
-##        #######     ###    ########  
-##       ##     ##   ## ##   ##     ## 
-##       ##     ##  ##   ##  ##     ## 
-##       ##     ## ##     ## ##     ## 
-##       ##     ## ######### ##     ## 
-##       ##     ## ##     ## ##     ## 
-########  #######  ##     ## ########  
+ ######  ########    ###    ########  ######## ##     ## ########  
+##    ##    ##      ## ##   ##     ##    ##    ##     ## ##     ## 
+##          ##     ##   ##  ##     ##    ##    ##     ## ##     ## 
+ ######     ##    ##     ## ########     ##    ##     ## ########  
+      ##    ##    ######### ##   ##      ##    ##     ## ##        
+##    ##    ##    ##     ## ##    ##     ##    ##     ## ##        
+ ######     ##    ##     ## ##     ##    ##     #######  ##        
 
 
 
-DEFAULT_CODE = '''
-import nuke
-import mdl
-import nk
+def register_plugins( root , recursive = True ):
 
-params = { 
+	root = mdl.shell( root , delegated = 1 ).mkdir()
+
+	for P,D,F in root.walk():
+
+		D[:] = [ d for d in sorted(D) if not d.startswith('.') ]
+
+		gizmos = [ f for f in F if f.endswith('.gizmo') ]
+
+		if gizmos and P not in nuke.pluginPath():
+
+			nk.PLUGIN_PATHS.append( P )
+
+		if not recursive: break
+
+
+
+def build_commands( root , menu = '' , recursive = True ):
+
+	'Scan command files and create associated nuke commands'
 	
-	'name'     : '',
-	'shortcut' : '',
-	'tooltip'  : '',
+	root = mdl.shell( root , delegated = 1 ).mkdir()
 
-}
+	if root not in nk.CMD_ROOTS:
 
-def invoke():
-	pass
-
-'''
-
-
-
-
-def load_commands( root_folder , menu = '' ):
-
-	'scan menuitems and store in COMMANDS'
-
-	root = mdl.shell( root_folder , delegated = 1 )
-
-	assert root.isdir() , f'\n\n!!! No such folder {root}\n'
+		nk.CMD_ROOTS.append( root )
 
 	routes = []
 
 	for P,D,F in root.walk():	
 		
-		D[:] = [ d for d in D if not d.startswith('.') ]
-		if P == root and not menu: continue
+		if P.endswith( '/ToolSets' ):
+			continue
 
-		nuke.pluginAddPath( P )
+		'avoid files into -Menus- folder'		
+		if P == root and not menu:
+			continue
 
-		F = [ fname for fname in F if fname.split('.')[-1] in ['nk','gizmo','py'] ]
+		D[:] = [ d for d in sorted(D) if not d.startswith('.') ]
 		
-		bnames  = sorted( set( [ fname.partition('.')[0] for fname in F ] ) ) 
+		F[:] = [ f for f in F if P(f).tagext() in '.cmd.py .gizmo .nk .live.nk'.split() ]
 
-		for bname in sorted( bnames ):
 
-			path = P( bname + '.cmd.py' )
-			mod = __mod__.python_module( path )
+		tagroots = sorted( set( [ P(f).tagroot() for f in sorted(F) ] ))
 
-			params = getattr( mod , 'params' , {} )
+		[ nk.cmd.build_command( tagroot , root , menu ) for tagroot in tagroots ]
 
-			if not isinstance( params , dict ):
-				log.warn( f'Incorrect type for <params> variable (should be dict) at {path}' )
-				params = {}
-
-			if not hasattr( mod , 'invoke' ):
-				setattr( mod , 'invoke' , lambda: None )
-
-			params.setdefault( 'shortcutContext' , 2 )
-			
-			name = params.get( 'name' , '' ) or path.basename()
-
-			params = { k:v for k,v in params.items() if k in ITEM_KEYWORD_ARGS }
-
-			route  = path.parent().relpath( root )
-
-			if route == '.': route = None
-
-			route = '/'.join( [ i for i in ( menu,route,name ) if i ] )
-
-			route = route.replace( '//' , ' /' )
-
-			'build command'
-
-			cmd = "%s.invoke('%s')" % ( __mod__.__name__ , path )
-
-			__mod__.COMMANDS.append( ( route , path ) )
-
-			__mod__.add_command( route , cmd , **params ) 
+		if not recursive: break	
 
 
 
 
+   ###    ########  ########  
+  ## ##   ##     ## ##     ## 
+ ##   ##  ##     ## ##     ## 
+##     ## ##     ## ##     ## 
+######### ##     ## ##     ## 
+##     ## ##     ## ##     ## 
+##     ## ########  ########  
 
-def cleanup_commands():
 
-	log.info( f'Command Cleanup x{len(__mod__.COMMANDS)}' )
+@contextmanager
+def route( route  ):
 
-	while __mod__.COMMANDS:
+	__mod__.ACTIVE_ROUTE.append( route )
 
-		route,path  = __mod__.COMMANDS.pop()
+	try:
+		yield route
 
-		'no borra los que están a nivel del menu'
+	finally:
 
+		__mod__.ACTIVE_ROUTE.pop()
+
+
+#  addCommand(name, command, shortcut, icon, tooltip, index, readonly, shortcutContext, tag, tagTarget, node)
+
+
+
+def add_menu( route , **params ):
+
+
+	if __mod__.ACTIVE_ROUTE:
+		active  = __mod__.ACTIVE_ROUTE[-1]
+		route = f'{active}/{route}'
+
+	toolbar,tail = route.split( '/' , 1 )
+
+	tb = nuke.toolbar( toolbar )
+
+	m = tb.addMenu( tail , **params )
+
+	# log.debug( f'+menu {route} {params}' )
+
+	return m
+
+
+
+
+def add_command( route , cmd , **params ):
+
+	if __mod__.ACTIVE_ROUTE:
+		active  = __mod__.ACTIVE_ROUTE[-1]
+		route = f'{active}/{route}'
+
+	if not '/' in route:
+		route = f'Nuke/orphan/{route}'
+
+	toolbar,sep,tail = route.partition( '/' )
+	
+	menu,sep,label = tail.rpartition('/')
+
+	tb = nuke.toolbar( toolbar )
+	m = tb.addMenu( menu ) if menu else tb
+
+	c = m.addCommand( label , cmd , **params )	
+
+	# log.debug( f'+cmd {route} {params}' ) # 
+
+	shortcut = c.shortcut()
+
+	if shortcut in __mod__.shortcuts():
+
+		log.warn( f' ! Shortcut override {c.name()} -> {shortcut}' )
+
+	return c
+
+
+def add_separator( route = '' , **params ):
+
+	if __mod__.ACTIVE_ROUTE:
+		active  = __mod__.ACTIVE_ROUTE[-1]
+		route = f'{active}/{route}' if route else active
+	
+
+	if '/' in route:
 		toolbar,tail = route.split( '/' , 1 )
+		m = nuke.toolbar( toolbar ).menu( tail )
 
-		menu,sep,cmd = tail.partition('/')
+	else:
+		m = nuke.toolbar( route )
 
-		tb = nuke.toolbar( toolbar )
+	s = m.addSeparator( **params )
 
-		# mdl.debug()
+	# log.debug( f'+sep {route} {params}' )
 
-		if sep:
-
-			m = tb.findItem( menu )
-
-		else:
-
-			m = tb
-			cmd = menu
-
-		if m:
-
-			m.removeItem( cmd )
+	return s
 
 
 
 
 
-def add_separator( route , **kwargs ):
-
-	toolbar,tail = route.split( '/' , 1 )
-	return nuke.toolbar( toolbar ).menu( tail ).addSeparator( **kwargs )
-
-
-def add_menu( route , **kwargs ):
-
-	toolbar,tail = route.split( '/' , 1 )
-	return nuke.toolbar( toolbar ).addMenu( tail , **kwargs )
+########  ##     ## #### ##       ########  
+##     ## ##     ##  ##  ##       ##     ## 
+##     ## ##     ##  ##  ##       ##     ## 
+########  ##     ##  ##  ##       ##     ## 
+##     ## ##     ##  ##  ##       ##     ## 
+##     ## ##     ##  ##  ##       ##     ## 
+########   #######  #### ######## ########  
 
 
-def add_command( route , cmd , **kwargs ):
+DEFAULT_CMD_CODE = '''
+#command
 
-	toolbar,tail = route.split( '/' , 1 )
-	return nuke.toolbar( toolbar ).addCommand( tail , cmd , **kwargs )
+import logging
+log = logging.getLogger(__name__)
 
+import nuke
+import mdl
+import nk
 
+__mod__ = mdl.uberModule()
 
+def invoke( route = '' , shortcut = '' ):
+	pass
 
-
-
-# icon = 'flagship.png'
-# tooltip = ''
-
-# index = -1
-# readonly = False 
-# shortcutContext = 2  # 0==Window, 1=Application, 2=DAG
-
-
+'''
 
 
+def build_command( tagroot , root  , menu = '' ):
+
+	'Solo pasa por aqui cuando se define root ( en la carga de plugins ). Ni call ni context pasan'
 
 
- ######   #######  ##    ## ######## ######## ##     ## ######## 
-##    ## ##     ## ###   ##    ##    ##        ##   ##     ##    
-##       ##     ## ####  ##    ##    ##         ## ##      ##    
-##       ##     ## ## ## ##    ##    ######      ###       ##    
-##       ##     ## ##  ####    ##    ##         ## ##      ##    
-##    ## ##     ## ##   ###    ##    ##        ##   ##     ##    
- ######   #######  ##    ##    ##    ######## ##     ##    ##    
+	cmd_path   = tagroot + '.cmd.py'
+
+	nk_path    = tagroot + '.nk'
+	gizmo_path = tagroot + '.gizmo'
+	live_path  = tagroot + '.live.nk'
 
 
-def context():
-	
-	'context of .cmd.py file next to gizmo'
-
-	node = nuke.thisNode()
-	
-	if node and hasattr( node , 'filename' ):
+	'autocreate .cmd.py file'
+	if not cmd_path.isfile() or cmd_path.size() == 0:
 		
-		path = nuke.thisNode().filename()
-
-		fsh = mdl.shell( path )
-
-		assert fsh.exists() , 'No such file %r for nk.cmd.context()' % path
-
-		return __mod__.python_module( fsh )
+		log.info( 'Creating command file for %s' % cmd_path )
+		with cmd_path.w() as f:
+			f.write( __mod__.DEFAULT_CMD_CODE )	
 
 
-def find_all_menus():
-	pass
+	'process menu route'
+	menu_route  = cmd_path.parent().relpath( root )
+	if menu_route == '.': menu_route = None
+
+	menu_route = '/'.join( [ i for i in ( menu , menu_route ) if i ] ).replace( '//' , ' /' )
 
 
-def find_menu():
-	pass
+	menu_file = tagroot.parent()('__menu__.py')
+
+	if menu_file.isfile():
+
+		ctx = tomllib.loads( menu_file.read()  )
+
+		nk.cmd.add_menu( menu_route , **ctx )
 
 
-def find_cmd():
-
-	print( __mod__.COMMANDS )
 
 
+	'user module'
+
+	umod = mdl.userModule( cmd_path , __root__ = root , __route__ = menu_route )
+
+	'invoker'
+
+	invoker = getattr( umod , 'invoke' , lambda: None )
+	args, params = mdl.signature( invoker )
+	label = params.pop( 'route' , None ) or cmd_path.name().split('.')[0]
+
+
+	'commands in toolbar'
+	if menu_route == 'Nuke':
+
+		label = f'> {label}'
+		params.setdefault( 'icon' , None )
+
+
+	cmd_route = f'{menu_route}/{label}'
+
+
+
+	cond = nk_path.isfile() if mdl.DEVMODE else nk_path.isfile() and not gizmo_path.isfile()
+
+	if cond:
+
+		__mod__.file_command( nk_path , cmd_route , params , 'Group.png' )
+
+	if gizmo_path.isfile():
+
+		__mod__.file_command( gizmo_path , cmd_route , params , 'Precomp.png' )
+	
+	cond = live_path.isfile() if mdl.DEVMODE else live_path.isfile() and not gizmo_path.isfile()
+
+	if cond:
+
+		__mod__.file_command( live_path , cmd_route , params , 'PostageStamp.png' )
+
+
+	if all( [not nk_path.isfile() , not gizmo_path.isfile() , not live_path.isfile()] ) :
+
+		__mod__.file_command( cmd_path , cmd_route , params , 'GeoPython_3D.png' )
+
+
+	return umod
+
+
+def file_command( path , cmd_route , params , icon ):
+
+	cmd_params = params.copy()
+	cmd_params.setdefault( 'icon' , icon )
+
+	tagext = path.tagext()
+
+	route = cmd_route if tagext == '.cmd.py' else cmd_route + f' ({tagext})'
+
+	__mod__.add_command( route , lambda: __mod__.invoke_command( path )  , **cmd_params )	
 
 
 
@@ -290,186 +428,140 @@ def find_cmd():
 
 
 
+@contextmanager
+def active_plugin( mod ):
 
-def invoke( path ):
+	__mod__.ACTIVE_PLUGIN.append( mod.__name__ )
+
+	try:
+		yield
+
+	finally:
+
+		__mod__.ACTIVE_PLUGIN.pop()
+
+
+
+
+
+def invoke_command( path ):
+
+	'el comando llama a esta funcion con el string  nk.cmd.cmd_call( $PATH )'
 
 	path = mdl.shell( path )
 
-	if not path.exists():
+	cmd_path = path.tagroot() + '.cmd.py' 
+	
+	tag = cmd_path.basename()
 
-		log.warn( ' cmd: >> No such file: %s' % path )
+	mod = sys.modules.get( tag , None )
+
+	log.info( f' cmd: >> {mod.__name__}' )
+
+	# assert mod.__file__ == cmd_path , nuke.warning( f'Command module {tag} not found!' )
+
+	if not mod:
+		nuke.message( f'Command module {tag} not found!' )
 		return
 
+	if mod.__file__ != cmd_path:
 
-	log.info( ' cmd: >> %s' % path.basename() )
+		nuke.message( f'Command module {tag} override: \n{mod.__file__}\n{cmd_path}' ) 
+		return	
+
+
+	log.info( f' cmd: >> {mod.__name__}' )
 	
-	mod = __mod__.python_module( path )
+	with __mod__.active_plugin( mod ):
 
-	nk_gizmo = path.tagroot() + '.gizmo'
+		with nuke.lastHitGroup():
 
-	nk_gizmo = nk_gizmo if nk_gizmo.exists() else None
+			match path.tagext():
 
-	nk_script = path.tagroot() + '.nk'
+				case '.live.nk':
 
-	nk_script = nk_script if nk_script.exists() else None
+					n = nuke.nodes.LiveGroup( name = path.tagname() )
 
-	nodes = []
+					n["published"].fromScript("1")
 
-	if nk_script:
+					n["file"].setValue( path )
 
-		nuke.nodePaste( nk_script )
-		nodes.append( nuke.selectedNodes() )
+					n.reload()
 
-	if nk_gizmo:
+				case '.nk':
 
-		n = nuke.createNode( nk_gizmo.basename() ) #gizmo.basename()
-		nodes.append( n )
+					n = nuke.loadToolset( path  )
 
-	( n.setSelected( True ) for n in nodes )	
+					print( n.name() )
 
-	'la evaluacion no necesita contexto explicito, el contexto son los selected nodes'
+				case '.gizmo':
 
-	getattr( mod , 'invoke' , lambda : None )()
+					n = nuke.createNode( path.name() )
 
-	log.info( ' cmd: << %s\n' % path.basename() )
+					log.debug( f' Created gizmo of {n.filename()}' )
 
+				case _:
 
+					log.warn( f' Unknown command: {path.basename()}' )
 
 
-def python_module( any_path ):
+		if ( invoke := getattr( mod , 'invoke' , None ) ): invoke()
 
-	any_path = mdl.shell( any_path, delegated = 1 )
-	exts = [ '.cmd.py','.cmd.pyc','.cmd.pyo']
-	
-	default = any_path.tagroot() + '.cmd.py'
-	
-	for ext in exts:
-		path = any_path.tagroot() + ext
-		if path.exists():
-			break
-		else:
-			path = default
 
+	log.info( f' cmd: << {mod.__name__}\n' )
 
-	'Autocreate .py file'			
-	if path.ext() == '.py' and ( not path.exists() or path.size() == 0 ) :
 
-		log.info( 'Creating plugin python file for %s' % any_path )
-		with path.w() as f:
-			f.write( __mod__.DEFAULT_CODE )
 
-	'mod'
-	if mdl.DEVMODE:
-		mod = path.module_eval() #( update = mdl.DEVMODE )
-	
-	else:
-		mod = path.module()
 
-	__mod__.MODULES[ path.tagroot() ] = mod
 
-	return mod
 
 
 
 
+ ######  ##     ##  #######  ########  ########  ######  ##     ## ########  ######  
+##    ## ##     ## ##     ## ##     ##    ##    ##    ## ##     ##    ##    ##    ## 
+##       ##     ## ##     ## ##     ##    ##    ##       ##     ##    ##    ##       
+ ######  ######### ##     ## ########     ##    ##       ##     ##    ##     ######  
+      ## ##     ## ##     ## ##   ##      ##    ##       ##     ##    ##          ## 
+##    ## ##     ## ##     ## ##    ##     ##    ##    ## ##     ##    ##    ##    ## 
+ ######  ##     ##  #######  ##     ##    ##     ######   #######     ##     ######  
 
 
 
+def shortcuts():
 
+	MENUS = [ 'Nuke','Properties','Animation','Viewer','Node Graph' ,'Nodes' , 'Windows' ,'Axis' ] 
 
+	SHORTCUTS = {}
 
+	def list_menu( m ):
 
+		menu = nuke.menu( m ) if isinstance(m,str) else m
 
+		if menu:
 
+			for item in menu.items():
 
+				if hasattr( item , 'items' ):
 
+					list_menu( item )
 
+				else:
 
+					sc = item.shortcut()
 
+					if sc:
 
+						SHORTCUTS[ sc.lower() ] = item.name()
 
+						# log.debug( f'{sc} {item.name()}' )
 
-# def temporal_group_loader( script ):
 
-# 	conn,xpos,ypos = nk.utils.click_info()
+	[ list_menu( m ) for m in MENUS ]
 
-# 	group = nuke.createNode('Group' )
+	return SHORTCUTS
 
-# 	group.run( lambda : nuke.scriptReadFile( script )  )
 
-# 	group.setInput( 0 , conn  )
 
-# 	group.setXYpos( xpos, ypos )
-	
-# 	gnodes = group.nodes()
 
-# 	group.expand()
 
-# 	return gnodes
-
-
-
-
-
-# # nodes += __mod__.temporal_group_loader( script )
-
-# conn,xpos,ypos = nk.utils.click_info()
-
-# group = nuke.createNode('Group' )
-
-# group.run( lambda : nuke.scriptReadFile( script )  )
-
-# group.setInput( 0 , conn  )
-
-# group.setXYpos( xpos, ypos )
-
-# gnodes = group.nodes()
-
-# group.expand()
-
-# if len( gnodes ) == 1:
-
-
-
-# nodes += gnodes
-
-
-
-	# __mod__.LAST_INVOKE = path
-
-
-
-# def repeat_last_invoke():
-
-# 	path = __mod__.LAST_INVOKE
-
-# 	if path:
-# 		__mod__.invoke( path )
-
-# 	else:
-# 		print('INFO: No last invoked command')
-
-	# selected = nuke.selectedNodes()
-	# n = nuke.createNode( 'Dot' )
-	# pos = n.xpos(),n.ypos()
-	# nuke.undo()
-	# [n.setSelected(True) for n in selected ]
-	# return pos
-
-
-
-# def command_levels( route ):
-
-# 	chain = []
-
-# 	while 1:
-
-# 		chain.append( route )
-
-# 		head,sep,tail = route.rpartition( '/' )
-
-# 		if not sep: break
-
-# 		route = head
-
-# 	return list( reversed( chain ) )

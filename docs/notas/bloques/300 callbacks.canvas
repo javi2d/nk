@@ -1,0 +1,9 @@
+{
+	"nodes":[
+		{"id":"37844313c1313fb9","type":"text","text":"NOTAS\n\n","x":-668,"y":-921,"width":508,"height":401},
+		{"id":"2d2d06d2443811b2","type":"text","text":"nk.label","x":520,"y":-1044,"width":490,"height":524},
+		{"id":"8e2c9c10778de119","type":"text","text":"defined callbacks\n\nglobal_onCreate()\n\nroot_onCreate()\n\nroot_onDestroy()","x":-80,"y":-1044,"width":580,"height":524},
+		{"id":"5527ad6477cfbc30","type":"text","text":"```python\n@nk.callback('defaultColorspaceMapper' , '*' )\n\n@nk.callback( 'onCreate' , *nk.READERS )\n\n@nk.callback( 'beforeRender' )\n\n@nk.callback( 'onCreate' , 'Blur' , 'NoOp' )\n\n\n'Mencionar aunque no se use, pero se puede '\n\nnk.add_callback( fun , cbname , *nodeClasses )\n\n\n```","x":-668,"y":-460,"width":736,"height":409}
+	],
+	"edges":[]
+}

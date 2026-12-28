@@ -1,0 +1,17 @@
+{
+	"nodes":[
+		{"id":"6f6e89d4da4c3d81","type":"text","text":"variables de entorno NK_","x":-320,"y":-480,"width":400,"height":80},
+		{"id":"fdf4dc8140c1f0e6","type":"text","text":"Diferentes cadenas de configuracion Local/Remote Codebase","x":-320,"y":-380,"width":400,"height":120},
+		{"id":"1b86efcfdb684900","type":"text","text":"Easy_config\n\nCustom config","x":-320,"y":-220,"width":400,"height":160},
+		{"id":"a6f525d2f6d56785","type":"text","text":"```python\n\nnk.pipeline.reload()\n\nnk.pipeline.rebuild( *nodes )\n\n\n\n```","x":-600,"y":280,"width":520,"height":300},
+		{"id":"271ee33eb8173ed1","type":"text","text":"```python\n\nnk.pipeline.load_ocio_config( knob_config )\n\nnk.pipeline.load_preferences_defaults( config )\n\nnk.pipeline.load_knob_defaults( config )\n\n```","x":-600,"y":1040,"width":680,"height":380},
+		{"id":"1fb2a46768cba47e","type":"text","text":"Pipeline","x":-600,"y":180,"width":250,"height":60},
+		{"id":"bbe0b4433117ad2a","type":"text","text":"# VARIABLES\n\nNK_DEVMODE\nNK_LOCAL\nNK_USER\nNK_TEMP\n\nNK_USER_KNOBDEFAULTS\nNK_USER_PREFDEFAULTS\n\nNK_GLOBAL_KNOBDEFAULTS\n\nnk.HOME\nfbp.LOCAL\nnk.USER\nfbp.TEMP\n\nnk.USER_DATA\n\n","x":-600,"y":1580,"width":340,"height":780},
+		{"id":"419038d751357645","type":"text","text":"TODO: Meter en onCreate el PanelNode en el panel para poder acceder a el a través del Panel\n\nHacer una funcion para thisPanel()","x":-220,"y":1580,"width":508,"height":146},
+		{"id":"91e4424898d71090","type":"text","text":"```python\n\nnk.pipeline.register_user_panel( ucls , *args , **kwargs )\n\nnk.node.create_user_node( ucls , params = '' , inpanel = True , forceFloat = False )\n\nnk.ACTIVE_UCLS\n\nnk.ACTIVE_PANEL\n\nTODO\n\nnk.PANEL_NODES\n\nnk.PANELNODE_NODES\n\n\n\n```","x":150,"y":620,"width":680,"height":540},
+		{"id":"db4a0146977b0328","type":"text","text":"get the PanelNode and the Panel in onCreate ","x":163,"y":480,"width":250,"height":60},
+		{"id":"735f87227963b087","type":"text","text":"```python\n\nnk.pipeline.easy_setup( mod_name = None )\n\nnk.pipeline.add_favorite_dir( name , path , *args , **kwargs )\n\nnk.pipeline.scan_plugins( root )\nnk.pipeline.load_plugins( root )\nnk.pipeline.load_nodes( root )      'Cambiar a load unodes'\n\n\n```","x":-600,"y":620,"width":680,"height":380},
+		{"id":"43d1acaf51add65e","type":"file","file":"Screenshot 2026-11-27 193830.png","x":-1140,"y":559,"width":400,"height":251}
+	],
+	"edges":[]
+}

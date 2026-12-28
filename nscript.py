@@ -5,398 +5,319 @@
 import logging
 log = logging.getLogger(__name__)
 
+import os
 import sys
 import time
 
 
 import nuke
-import nukescripts
-import inspect
-
 import mdl
-
 import nk
+
+import nukescripts
+
+import inspect
+import types
+
+import functools
 
 import copy
 from contextlib import contextmanager
 
-
-SEPS = 0
-
-
-__mod__ = mdl.uber.uberModule()
+import pprint
 
 
-##        #######     ###    ########  
-##       ##     ##   ## ##   ##     ## 
-##       ##     ##  ##   ##  ##     ## 
-##       ##     ## ##     ## ##     ## 
-##       ##     ## ######### ##     ## 
-##       ##     ## ##     ## ##     ## 
-########  #######  ##     ## ########  
 
 
-def load_unode( path ,  delegated = 0 ): #ncls , ucls ,
-
-	'Register user class and the path'
-
-	path = mdl.shell( path , delegated = 1 + delegated)
-	assert path.isfile()
-
-	ucls = path.name()
-	ncls = ucls.split('.')[0]
-
-	# if ncls == 'Panel': ncls == 'PanelNode'
-
-	stored = nk.USER_CLASSES.setdefault( ucls , path )
-
-	if stored != path:
-
-		log.warn( f'Duplicated ucls {ucls} ( NOT LOADED ) with path: {path}' )
-		return
-
-	nk.USER_CLASSES[ ucls ] = path
-
-	log.info( f'  +unode : {path.basename()}' )	
+__mod__ = mdl.uberModule()
 
 
-	'pre-evaluation'
-	path.module_eval()
 
-	'apply unode callbacks'
 
-	cbnames = nk.nscript.get_ucls_callbacks( ucls )
+########  ########  ######   ####  ######  ######## ######## ########  
+##     ## ##       ##    ##   ##  ##    ##    ##    ##       ##     ## 
+##     ## ##       ##         ##  ##          ##    ##       ##     ## 
+########  ######   ##   ####  ##   ######     ##    ######   ########  
+##   ##   ##       ##    ##   ##        ##    ##    ##       ##   ##   
+##    ##  ##       ##    ##   ##  ##    ##    ##    ##       ##    ##  
+##     ## ########  ######   ####  ######     ##    ######## ##     ## 
 
-	for cbname in cbnames:
 
-		if ncls != ucls:
 
-			'Registramos el callback de la ncls (sin route)'
-			nk.callback.apply_callback( cbname , ncls )
 
-		'Registramos el callback de la ucls '
-		route = path , cbname
-		nk.callback.apply_callback( cbname , ucls , route )
+def register_unodes( root ):
+
+	root = mdl.shell( root , delegated = 1 ).mkdir()
+
+	# log.info( f'{root}'  )
+
+	'load user nodes'
+
+	for path in sorted( root( '*.py' ).glob() ):
+
+		__mod__.register_user_node( path )
+
+
+	# nuke.scriptExit( discardChanges=True )
 
 
 
 
 
- ######  ########  ########    ###    ######## ######## 
-##    ## ##     ## ##         ## ##      ##    ##       
-##       ##     ## ##        ##   ##     ##    ##       
-##       ########  ######   ##     ##    ##    ######   
-##       ##   ##   ##       #########    ##    ##       
-##    ## ##    ##  ##       ##     ##    ##    ##       
- ######  ##     ## ######## ##     ##    ##    ######## 
+def register_user_node( path ):
+
+	'module path'
+	path = mdl.shell( path , delegated = 1 ) # '../Group.test.py'
+
+	# ucls = path.basename()
+
+	'template'
+	if path.size() == 0:
+		path.write( __mod__.NODE_TEMPLATE )
 
 
+	'user module'
+	
+	ucls = path.basename()
 
+	umod = mdl.userModule(  path , __knobs__ = [] , __dep__ = ucls ) # 
+	
+
+	invoker = getattr( umod , 'invoke' , None )
+
+	if invoker:
+
+		args, params = mdl.signature( invoker )
+		route = params.pop( 'route' , ucls )
+
+		'esto no va por el mecanismo de invoke de cmd'
+		nk.cmd.add_command( route , lambda umod = umod : umod.invoke() , **params )	
+
+	else:
+
+		if '.' in path.name(): # compound user classes
+
+			nk.cmd.add_command( ucls , lambda ucls = ucls : nk.create_unode( ucls )  )	
+
+
+	'__dep__'
+
+	dep_path = umod.__file__.parent()( umod.__dep__ )
+
+	dep_bname = dep_path.basename()
+
+	dep_mod = sys.modules.get( dep_bname )
+
+	if not dep_mod:
+
+		dep_mod = mdl.userModule(  dep_path , __knobs__ = [] , __dep__ = dep_bname ) # 
+
+	if ucls not in nk.USER_NODES:		
+		nk.USER_NODES.append( ucls )
+
+	'apply callbacks'
+
+	cbs = nk.callback.apply_callbacks( ucls , dep_mod )
+
+	# log.info( f'\n\n\t+unode {ucls} {dep_bname} {cbs}\n')
+
+
+##     ##  ######  ##        ######  
+##     ## ##    ## ##       ##    ## 
+##     ## ##       ##       ##       
+##     ## ##       ##        ######  
+##     ## ##       ##             ## 
+##     ## ##    ## ##       ##    ## 
+ #######   ######  ########  ######  
 
 
 @contextmanager
 def active_user_class( ucls ):
 
-	nk.ACTIVE_UCLS = ucls
+	nk.ACTIVE_UCLS.append( [ ucls , None ] )
 
 	try:
 		yield 
 	
 	finally:
-		nk.ACTIVE_UCLS = None
 
+		nk.ACTIVE_UCLS.pop()
 
 
-def create_user_node( ucls , params = '' , inpanel = True , forceFloat = False ):
+def get_active_user_class( node ):
 
-	with __mod__.active_user_class( ucls ):
+	active_ucls = None
 
-		ncls = ucls.split('.')[0]
+	if nk.ACTIVE_UCLS:
 
-		if ncls == 'Panel':
+		last = nk.ACTIVE_UCLS[-1]
 
-			nuke.alert( f'Panels not supported ( {ucls} ), use PanelNode class instead' )
-			return
+		if last[1] == None:
 
+			log.debug( f'Active User Class {last[0]} assigned to {repr(node)}' )
 
-		elif ncls == 'PanelNode':
+			last[1] = node
 
-			panel = nk.USER_PANELS.get( ucls , None )
+		if last[1] == node:
 
-			if panel:
+			active_ucls = last[0]
 
-				nk.nscript.rebuild_node( panel )
 
-			else:
 
-				panel = nuke.createNode( 'PanelNode' , params , inpanel = inpanel )
-				
-				nk.USER_PANELS[ ucls ] = panel
 
 
-			panel.showControlPanel( forceFloat = forceFloat )
 
-			# print( dir(panel) )
+	return active_ucls	
 
-			return panel
 
-		else:		
 
-			node_name = ucls.replace( '.' , '_' ) #ucls.split('.')[-1]
 
-			'inpanel define la forma de crear el nodo'
+##     ## ##     ##  #######  ########  
+##     ## ###   ### ##     ## ##     ## 
+##     ## #### #### ##     ## ##     ## 
+##     ## ## ### ## ##     ## ##     ## 
+##     ## ##     ## ##     ## ##     ## 
+##     ## ##     ## ##     ## ##     ## 
+ #######  ##     ##  #######  ########  
 
-			params = f'name {node_name} ' +  params
 
-			node = nuke.createNode( ncls , params , inpanel = inpanel )
 
-			# node.setName( ucls )
 
-			return node
 
+def user_module( node ):
 
+	while 1:
 
+		ucls = __mod__.get_ucls_value( node )
 
+		mod = sys.modules.get( ucls , None ) if ucls else None
 
+		if mod:
 
+			if not isinstance( mod , mdl.UberModuleBase ):
 
- ######   ######## ########    ########     ###    ######## ##     ## 
-##    ##  ##          ##       ##     ##   ## ##      ##    ##     ## 
-##        ##          ##       ##     ##  ##   ##     ##    ##     ## 
-##   #### ######      ##       ########  ##     ##    ##    ######### 
-##    ##  ##          ##       ##        #########    ##    ##     ## 
-##    ##  ##          ##       ##        ##     ##    ##    ##     ## 
- ######   ########    ##       ##        ##     ##    ##    ##     ## 
+				mdl.module_update( mod )
 
+			return mod
 
+		node = node.parent()
 
-def get_ucls_path( ncls ):
-	
-	if not ncls: return None
+		if not node or node == nuke.root():
+			break		
 
-	nscript_path = nk.USER_CLASSES.get( ncls , None )
 
-	return nscript_path
 
+def user_callback( node , knob ):
 
+	'no sabemos si llama knobchanged'
 
+	umod = __mod__.user_module( node )
 
+	if not umod: return
 
+	if nk.callback.filter_knobChanged():
+		return
 
- ######   ######## ########     ######  ########   ######  
-##    ##  ##          ##       ##    ## ##     ## ##    ## 
-##        ##          ##       ##       ##     ## ##       
-##   #### ######      ##       ##       ########   ######  
-##    ##  ##          ##       ##       ##     ##       ## 
-##    ##  ##          ##       ##    ## ##     ## ##    ## 
- ######   ########    ##        ######  ########   ######  
+	cb = getattr( umod , knob.name() , None )
 
+	return cb() if cb else None
 
 
 
+def edit_ucls_code( node ):
 
-'DEFINED CALLBACKS'
+	mod = __mod__.user_module( node )
 
-def get_ucls_callbacks( ucls ):
+	if mod:
 
-	'Get a set of callback names defined for the ucls'
+		os.startfile( mod.__file__ )
 
-	node_callbacks = []
 
-	knob_names = []
+def add_ucls_knob( node , tag ):
 
-	routes = []
+	if not ( tag_knob := __mod__.get_ucls_knob( node ) ):
 
-	nscript_path = nk.nscript.get_ucls_path( ucls )
-	
-	if not nscript_path:
-		return tuple()
+		tag_knob = nuke.Text_Knob( nk.TAG , '&darr;' , tag )	
 
-	for TYPE,ROUTE,VALUE in nscript_path.traverse_module():
+		node.addKnob(  tag_knob  )
 
-		name = ROUTE[-1]
+	tag_knob.setFlag( nuke.DISABLED )
+	tag_knob.setFlag( nuke.ENDLINE )		
 
-		if TYPE == 'FunctionDef':
+	tag_knob.setValue( tag )
 
-			'dupes'
+	return tag_knob	
 
-			# full_route = ucls + '.' + '.'.join( ROUTE )
 
-			# if full_route in routes:
+def remove_ucls_knob( node ):
 
-			# 	log.warn( f'\n\n !! Duplicated callback definition {full_route}\n' )
-			# 	continue
+	if ( tag_knob := __mod__.get_ucls_knob( node ) ):
 
-			# routes.append( full_route )
+		node.removeKnob( tag_knob )
 
+		return tag_knob
 
-			''
 
-			if name in knob_names:
-				node_callbacks.append( 'knobChanged' )
+def get_ucls_knob( node ):
 
-			if hasattr( nuke , 'add' + name[0].upper() + name[1:] ):
-				node_callbacks.append( name )
+	return node.knobs().get( nk.TAG , None )
 
 
-		elif TYPE == 'Name':
+def get_ucls_value( node ):
 
-			'deps'
+	if ( tag_knob := __mod__.get_ucls_knob( node ) ):
 
-			knob_names.append( name )
+		return tag_knob.value().strip()
 
-			if isinstance( VALUE , nk.Dependency ):
-				node_callbacks += nk.nscript.get_ucls_callbacks( VALUE.ucls  )
 
-	ucbs = tuple( set( node_callbacks ) )	
 
-	return ucbs
 
 
+######## ######## ##     ## ########  ##          ###    ######## ######## 
+   ##    ##       ###   ### ##     ## ##         ## ##      ##    ##       
+   ##    ##       #### #### ##     ## ##        ##   ##     ##    ##       
+   ##    ######   ## ### ## ########  ##       ##     ##    ##    ######   
+   ##    ##       ##     ## ##        ##       #########    ##    ##       
+   ##    ##       ##     ## ##        ##       ##     ##    ##    ##       
+   ##    ######## ##     ## ##        ######## ##     ##    ##    ######## 
 
 
 
+NODE_TEMPLATE = '''
+# user node
 
- ######   ######## ########    ########  ######## ########   ######  
-##    ##  ##          ##       ##     ## ##       ##     ## ##    ## 
-##        ##          ##       ##     ## ##       ##     ## ##       
-##   #### ######      ##       ##     ## ######   ########   ######  
-##    ##  ##          ##       ##     ## ##       ##              ## 
-##    ##  ##          ##       ##     ## ##       ##        ##    ## 
- ######   ########    ##       ########  ######## ##         ######  
+import logging
+log = logging.getLogger(__name__)
 
-'DEPS'
 
-def get_ucls_dependencies( ucls  ):
+import nuke
+import mdl
+import nk
 
-	deps = []
 
-	nscript_path = nk.nscript.get_ucls_path( ucls )
-	
-	if not nscript_path:
-		return []
+__mod__ = mdl.uberModule()
 
-	# deps.append( nscript_path )
 
-	deps.append( ucls )
+def onBuild():
 
-	for TYPE,ROUTE,VALUE in nscript_path.traverse_module():
+	with nk.Tab( __name__ ):
+		nk.PyScript_Knob( 'press_me' , 'press me!' )
 
-		if TYPE == 'Name':
+def onCreate():
 
-			if isinstance( VALUE , nk.Dependency ):
-				
-				deps += nk.nscript.get_ucls_dependencies( VALUE.ucls )				
+	node = nuke.thisNode()
+	print( f'Created {node.fullName()}' )
 
-	return deps				
 
+def knobChanged():
+	pass
 
 
+def press_me():
+	print( 'Button Pressed!' )
 
 
-
- ######   ######## ########    ##    ## ##    ##  #######  ########   ######  
-##    ##  ##          ##       ##   ##  ###   ## ##     ## ##     ## ##    ## 
-##        ##          ##       ##  ##   ####  ## ##     ## ##     ## ##       
-##   #### ######      ##       #####    ## ## ## ##     ## ########   ######  
-##    ##  ##          ##       ##  ##   ##  #### ##     ## ##     ##       ## 
-##    ##  ##          ##       ##   ##  ##   ### ##     ## ##     ## ##    ## 
- ######   ########    ##       ##    ## ##    ##  #######  ########   ######  
-
-'KNOBS'
-
-def get_ucls_knobs( ucls ):
-	
-	knobs = []
-
-	nscript_path = nk.nscript.get_ucls_path( ucls )
-	if not nscript_path:
-		return [ nk.KnobError( f'Lost dependency <{ucls}>.node.py') ]
-
-
-	END_TABS = [ None ]
-	PREV = 0
-
-	'Aqui el modulo debe ser evaluado forzosamente para regenerar los knobs'
-
-	mod = nscript_path.module_eval()
-
-	seps = 0
-
-	for TYPE, ROUTE , VALUE in nscript_path.traverse_module():
-
-		# print( 9999 , TYPE , ROUTE , VALUE )
-
-		'El traverse es meramente estructural el codigo ya esta ejecutado'
-
-		LEVEL = len(ROUTE)-1
-
-		'<closures>'
-		diff = PREV-LEVEL
-
-		if diff > 0:
-			for i in range( diff ):
-				closure = END_TABS.pop()
-				if closure:
-					knobs.append( closure ) # node.addKnob( closure )
-
-		PREV = LEVEL
-		'</closures>'			
-
-		name = ROUTE[-1]
-		cur = VALUE
-
-		if TYPE == 'Name':
-			
-			if isinstance( cur , nuke.Knob ):
-
-				cur.setName( name )
-				knobs.append( cur )
-
-			elif isinstance( cur , nk.Dependency ):
-
-				idx = 0 if cur.in_tab else 1
-				
-				knobs += nk.nscript.get_ucls_knobs( cur.ucls  )[ idx: ] #, knobs
-
-		elif TYPE == 'ClassDef':
-
-			if cur.__bases__ == ( nk.Tab, ):
-
-				cur = nuke.Tab_Knob( name , name.replace('_',' ')  )
-				knobs.append(cur)
-				END_TABS.append( None )	
-			
-			elif cur.__bases__ == ( nk.TabGroup, ):	
-
-				cur = nuke.BeginTabGroup_Knob( None )
-				knobs.append(cur)
-				cur = nuke.EndTabGroup_Knob( None )
-				END_TABS.append( cur )	
-
-			elif cur.__bases__ == ( nk.Group, ):	
-		
-				cur = nuke.Tab_Knob( name , name.replace('_',' ') , nuke.TABBEGINGROUP )
-				knobs.append(cur)
-				cur = nuke.Tab_Knob( '' , None , nuke.TABENDGROUP )
-				END_TABS.append( cur)	
-
-			elif cur.__bases__ == ( nk.ClosedGroup, ):	
-		
-				cur = nuke.Tab_Knob( name , name.replace('_',' ') , nuke.TABBEGINCLOSEDGROUP )
-				knobs.append(cur)
-				cur = nuke.Tab_Knob( '' , None , nuke.TABENDGROUP )
-				END_TABS.append( cur)	
-
-
-	return knobs	
-
-
-
-
-
-#########################################  BUILD
-
+'''
 
 
 
@@ -410,347 +331,148 @@ def get_ucls_knobs( ucls ):
 ########   #######  #### ######## ########   
 
 
-def build_node( node , ncls , ucls ,  rebuild = False ):
+# @contextmanager
+# def building():
 
-	
-	# if ncls == 'Panel': ncls = 'PanelNode'
+# 	nk.BUILDING = True
 
-	'por aqui siempre entra un nodo, nunca la clase PanelNode'
+# 	try:
+# 		yield
+
+# 	except:
+# 		raise
+
+# 	finally:
 	
-	'Nodes inside locked live groups'
-	if node.locked():
-		log.warn( f'Node locked {node.fullName()}, unable to build')
+# 		nk.BUILDING = False	
+
+
+
+def rebuild_node( node ):
+
+	'Esto hace rebuild a un nodo ya creado y activo'
+
+	# sep	= __mod__.get_sep_knob( node )
+
+	sep	= __mod__.get_ucls_knob( node )
+
+	if not sep:
+
+		log.warn( f' Tag not found in {repr( node )}')
 		return
 
-	if node.isClone():
-		log.warn( f'Node clone {node.fullName()}, unable to build')
-		return	
+	'reset timestamp to force rebuild'
+	sep.setTooltip( '' )
 
-	'ucls not registered ( no unode file )'
-	if ucls not in nk.USER_CLASSES:
-		log.warn( f'Unregistered ucls {ucls}, unable to build')
+	ucls = __mod__.get_ucls_value( node)
+
+	__mod__.build_node( node , ucls )
+
+
+
+
+
+
+
+def build_node( node , ucls ): 
+
+	'ucls = xx.XX.py'
+
+	'Solo se pueden construir uclasses que tengan umod'
+
+	'de rebuild viene el propio tag'
+	'de oncreate '
+
+	# print( 'build_node(..)' , ucls )
+
+	# with building():
+
+	umod = sys.modules.get( ucls , None )
+
+	if not umod: return
+
+	'__dep__'
+
+	dep_path = umod.__file__.parent()( umod.__dep__ )
+
+	dep_ucls = dep_path.basename()
+
+	umod = sys.modules.get( dep_ucls )		
+
+	if not umod: return
+
+	timestamp = str( umod.__file__.mtime() )
+
+	sep = __mod__.get_ucls_knob( node )
+
+	# print( 'build_node(..)' , ucls , timestamp , sep.tooltip() )
+
+	'avoid rebuild'
+	if sep and sep.tooltip() == timestamp:		
 		return
 
+	print( 'build_node(..)' , ucls )
 
-	deps = nk.nscript.get_ucls_dependencies( ucls )
+	'reset __knobs__'
+	umod.__knobs__[:] = []
+
+	'compute knobs'
 	
-	if not deps:
-		return
+	getattr( umod, 'onBuild' , lambda: None )()
 
-	deps = [ nk.nscript.get_ucls_path( ucls ) for ucls in deps ]
+	'cleanup'
+	prev_values = {}
 
-	cur_mtimes = ' '.join(  [ str( p.mtime() ) for p in deps ]  )
-
-
-	'code changed'
-
-	sep	= node.knobs().get( nk.SEP_NAME , None )
-
-	old_mtimes = sep.tooltip() if sep else None
-
-	code_changed =  old_mtimes != cur_mtimes 		
-
-
-	if rebuild or code_changed:
-
-		
-		log.info( f' >> Build Node: ( {ncls}/{ucls} ) {node.fullName()}' )
-
-		'build node'
-		if ncls == 'PanelNode':
-			node.addKnob( nuke.BeginTabGroup_Knob() )
-
-		'cleanup'
-		values = __mod__.cleanup_node( node )
-
-
-		'add sep knob'
-		sep_value = '' if ucls == node.Class() else ucls	
-		sep = nuke.String_Knob( nk.SEP_NAME , 'uclass' , sep_value )
-
-		sep.setFlag( nuke.INVISIBLE )
-
-		node.addKnob(  sep  )
-		
-		'si nos ponemos en modo edit knobs se pueden editar'
-
-		user = node.knobs().get( 'User' , None )
-		if user:
-			user.setFlag( nuke.INVISIBLE )
-
-		sep.setTooltip( cur_mtimes )
-
-		'add knobs and restore values'
-
-		KNOBS  = nk.nscript.get_ucls_knobs( ucls )
-
-		for k in KNOBS:
-
-			if k.name() in values:
-				k.fromScript( values[ k.name() ])
-
-			try:
-				node.addKnob( k )
-			except:
-				raise RuntimeError( f'Error adding knob "{node.fullName()}.{k.name()}"' )
-
-
-		log.info( f' << Build Node: ( {ncls}/{ucls} ) {node.fullName()}' )
-
-
-	return True
-
-
-
-
-
-########  ######## ########  ##     ## #### ##       ########  
-##     ## ##       ##     ## ##     ##  ##  ##       ##     ## 
-##     ## ##       ##     ## ##     ##  ##  ##       ##     ## 
-########  ######   ########  ##     ##  ##  ##       ##     ## 
-##   ##   ##       ##     ## ##     ##  ##  ##       ##     ## 
-##    ##  ##       ##     ## ##     ##  ##  ##       ##     ## 
-##     ## ######## ########   #######  #### ######## ########  
-
-
-
-
-def rebuild_node( node = None ):
-
-	node = node or nuke.thisNode()
-
-	ncls = node.Class()
-
-	ucls = ncls
-
-	sep	= node.knobs().get( nk.SEP_NAME , None )
+	removed = []
 
 	if sep:
 
-		'reset timestamp , get ucls'
+		for knob in reversed( node.allKnobs() ):   #node.knobs().items()
 
-		sep.setTooltip( '' )
+			removed.append( knob )				
+			node.removeKnob( knob )
+			if knob == sep:
+				break					
 
-		ucls = sep.value().strip() or ncls 
+	sep = nk.nscript.add_ucls_knob( node , dep_ucls )
 
+	'set timestamp'
+	sep.setTooltip( timestamp )
 
-	ucls_path = nk.nscript.get_ucls_path( ucls )
+	'si no salvas el script esto no se guarda'
 
-	if ucls_path:
 
-		'fuerza la reevaluacion del modulo'
+	if node.Class() == 'PanelNode' and umod.__knobs__ and isinstance( umod.__knobs__[0] , nuke.Tab_Knob ):
+		node.addKnob( nuke.BeginTabGroup_Knob() )
 
-		ucls_path.module_eval()
+	'add knobs'
+	for knob in umod.__knobs__:
 
-	nk.nscript.build_node( node , ncls , ucls  )
+		kname = knob.name()
 
+		'restore values'
 
+		match = [ k for k in removed if k.name() == kname and k.Class() == knob.Class() ]
 
+		if match:
 
+			knob.fromScript( match[0].toScript( context = None ) )
+			knob.setTooltip( match[0].tooltip() )
 
 
- ######  ##       ########    ###    ##    ## ##     ## ########  
-##    ## ##       ##         ## ##   ###   ## ##     ## ##     ## 
-##       ##       ##        ##   ##  ####  ## ##     ## ##     ## 
-##       ##       ######   ##     ## ## ## ## ##     ## ########  
-##       ##       ##       ######### ##  #### ##     ## ##        
-##    ## ##       ##       ##     ## ##   ### ##     ## ##        
- ######  ######## ######## ##     ## ##    ##  #######  ##        
+		'Dupes'
+		if kname in node.knobs():
 
-
-
-def cleanup_node( node ):
-
-	values = {}
-
-	names = [ k.name() for k in node.allKnobs() ]
-
-	if nk.SEP_NAME in names:
-
-		idx = names.index( nk.SEP_NAME )
-
-		to_delete =  node.allKnobs()[idx:]
-
-		for k in reversed( to_delete ):
-
-			# if not k.getFlag(nuke.READ_ONLY):
-
-			values[ k.name() ] = k.toScript()
-			node.removeKnob( k )
-
-
-	return values
-
-
-
-
-
-
-
-
-
-########  ########   #######  ########  #######  
-##     ## ##     ## ##     ##    ##    ##     ## 
-##     ## ##     ## ##     ##    ##    ##     ## 
-########  ########  ##     ##    ##    ##     ## 
-##        ##   ##   ##     ##    ##    ##     ## 
-##        ##    ##  ##     ##    ##    ##     ## 
-##        ##     ##  #######     ##     #######  
-
-'proto knobs'
-
-
-class Tab:
-	pass
-
-
-nk.Tab = Tab
-
-
-class Group:
-	pass
-
-nk.Group = Group
-
-
-class ClosedGroup:
-	pass
-
-nk.ClosedGroup = ClosedGroup
-
-
-class TabGroup:
-	pass
-
-nk.TabGroup = TabGroup
-
-
-
-
-
-
-# class Section:
-# 	pass
-
-
-# nk.Section = Section
-
-
-
-# def Section( label = '' , color = 'Cornsilk' ):
-
-# 	if label: 
-	
-# 		label = f'<font size="4" color="{color}" face="Consolas">{label}</font>'
-
-# 	return nuke.Text_Knob( '' , label , ' ' )
-
-
-
-def Sep( value = ' ' ):
-
-	knob = nuke.Text_Knob( f'sep{__mod__.SEPS}' , '' , value )
-	__mod__.SEPS += 1
-
-	return knob
-
-nk.Sep = Sep
-
-
-
-
-def Separator( value = ' ' ):
-	
-	parent_frame = inspect.currentframe().f_back
-
-	sep_name = f'sep{__mod__.SEPS}'
-
-	knob = nuke.Text_Knob( sep_name , '' , value )
-
-	parent_frame.f_locals[ sep_name ] = knob
-
-	__mod__.SEPS += 1
-
-	return knob
-	
-
-
-nk.Separator = Separator
-
-
-
-def KnobError( msg ):
-
-	msg = label = f'<font size="4" color="red" face="Consolas">{msg}</font>'
-	return nuke.Text_Knob( '' , None , msg )
-
-
-nk.KnobError = KnobError
-
-
-# def Button( label ):
-# 	return nuke.PyScript_Knob( '' , label , 'nk.callbacks.generic_callback("updateUI")' , None )
-
-
-class Dependency:
-	def __init__( self , ucls , in_tab = True ):
-		self.ucls = ucls
-		self.in_tab = in_tab
-
-
-nk.Dependency = Dependency
-
-
-def get_proto_knob( att ):
-
-	def proto_knob( label = None , value = None ,  flags = '' , tooltip = '' , _knob = getattr( nuke , att )  ):
-
-		if _knob == nuke.Link_Knob:
-
-			knob = _knob( '' , label )
-			knob.setLink( value )
-
-
-		elif _knob == nuke.PyScript_Knob:
-
-			value = value or ''
-
-			knob = _knob( '' , label , value )
-
-
-		elif _knob == nuke.Pulldown_Knob:
-
-			assert isinstance( value , dict )
-
-			for k,v in value.items():
-
-				value[k] = v or ''
-
-			knob = _knob( '' , label , value )
-
-
-		elif value == None:
+			if isinstance( knob , nuke.Tab_Knob ):				
+				knob.setLabel( f'[!] {knob.label()}' )
 			
-			knob = _knob( '' , label )
-		
-		else:
-			
-			knob = _knob( '' , label , value )
-
-
-		for flag in [ i for i in flags.split() if i ]:
-
-			if flag.startswith('-'):
-				knob.clearFlag( getattr( nuke , flag[1:] ) )
 			else:
-				knob.setFlag( getattr( nuke , flag ) )
-		
-		knob.setTooltip( tooltip )
+				warning = '<span style="color:red">[!]</span>'
+				knob.setLabel( f'{warning} {knob.label()}' )
 
-		return knob
+		node.addKnob( knob )
 
-	return proto_knob
+	log.info( f'<< Built Node: {node.fullName()} [{ucls}/{dep_ucls}]' )
 
 
-[ setattr( nk ,  att , get_proto_knob( att ) )  for att in  vars( nuke ).keys() if att.endswith( '_Knob' ) or att == 'PythonKnob' ]
 

@@ -1,89 +1,93 @@
 
-
-
+'Extension functions'
 
 import logging
 log = logging.getLogger(__name__)
 
-import os
 import sys
 import time
 
-import mdl
+
 import nuke
+import nukescripts
+
+import mdl
 import nk
 
-import marshal
-import pickle
-
-import shelve
+from contextlib import contextmanager
 
 
-def __call__( self , *args , **kwargs ):
+def __call__( self , content , *args , **kwargs ):
 
-	return nk.label.font( *args , **kwargs )
+	return  __mod__.font_span( content , *args , **kwargs )
 
 
-__mod__ = mdl.uber.uberModule()
 
+__mod__ = mdl.uberModule()
 
 
 def set_temporal_label( node , message , timeout = 1 ):
-
 
 	def thread( node = node , message = message ):
 
 		'el formato lo aplica el caller'
 
-		# message = __mod__.font( message , size = 6 , color = 'red' , bold = True )
+		autolabel = node['autolabel']
+		cur_value = autolabel.value()
 
-		proc = lambda : node['autolabel'].setValue( repr( message ) )
-		nuke.executeInMainThread( proc )	
+		try:
 
-		time.sleep( timeout )
+			message = __mod__.font_span( message , size = 6 , color = 'red' , bold = True )
 
-		proc = lambda : node['autolabel'].setValue( None )
-		nuke.executeInMainThread( proc )	
+			proc = lambda : autolabel.setValue( repr( message ) )
+			nuke.executeInMainThread( proc )	
 
-	mdl.mp.delegated_thread( f'temporal_label_{node.fullName()}' , thread )
+			time.sleep( timeout )
 
+		finally:
 
+			proc = lambda : autolabel.setValue( cur_value or None )
+			nuke.executeInMainThread( proc )	
 
-
-def font( content , size = 3 , color = 'Cornsilk' , font = 'Consolas' , bg = None , bold = None , center = None  ):
-
-	content = f'<font style="white-space:nowrap" size="{size}" color="{color}" face="{font}">{content}</font>'
-
-	if bold:
-		content = __mod__.bold( content )
-
-	if bg:
-		content =  __mod__.bg( content , bg )
-
-	if center:
-		content =  __mod__.center( content )
-
-	return content
+	mdl.mp.delegated_thread( f'temporal_label_{node.fullName()}' , thread )	
 
 
-def bg( content , bg ):
-
-	return f'<span style="background-color: {bg};">{content}</span>'
 
 
-def bold( content ):
+'Mirar que esto funcione en tools'
 
-	return f'<b>{content}</b>'
+def set_temporal_label2( node , message , timeout = 1 ):
+
+	def thread( node = node , message = message ):
+
+		'el formato lo aplica el caller'
+
+		label_value = nuke.value( 'label' )
+
+		autolabel_value = nuke.value( 'autolabel' )
+
+		try:
+
+			message = nk.label.font_span( message , size = 6 , color = 'red' , bold = True )
+
+			proc = lambda : label.fromScript( repr( message ) )
+			nuke.executeInMainThread( proc )
+
+			proc = lambda : label.fromScript( repr( message ) )
+			nuke.executeInMainThread( proc )	
 
 
-def center( content ):
-
-	return f'<center>{content}</center>'
 
 
-def margin( content ):
+			time.sleep( timeout )
 
-	return f'<div style="margin-left: 200%;">{content}</div>'
+		finally:
+
+			proc = lambda : label.fromScript( cur_value )
+			nuke.executeInMainThread( proc )	
+
+	mdl.mp.delegated_thread( f'temporal_label_{node.fullName()}' , thread )	
+
 
 
 
@@ -93,117 +97,150 @@ def join_locals():
 
 	labels = [ str(v) for k,v in frame.f_locals.items() if k.startswith('_') and v ]
 
-	return '\n'.join( labels )
+	content = '\n'.join( labels )
+
+	'<br>'
+
+	return content
 
 
 
-def name( **kwargs ):
-
-	node = nuke.thisNode()
-
-	content = node.fullName()
-
-	return nk.label( content , **kwargs )
 
 
-def basename(  **kwargs ):
+'Este es el proc que se ejecuta en generic para procesar los autolabels'
 
-	node = nuke.thisNode()
+def build_autolabel( results ):
+
+	items = tuple( ( '\n'.join(r) if isinstance(r, tuple) else r ) for r in results if r )
+
+	if not items:
+		return None
+
+	'se ha eliminado la salida automatica de nombre de aqui'
+
+	'add node label'
+
+	label = ( nuke.thisNode()['label'].evaluate() or '' ).strip()
 	
-	path = nk.node.filename( node , replace = True )
+	if label:
+		
+		items += ( nk.label( label , bg = 'DarkSlateGray' ) , )
 
-	if path:
 
-		content = path.basename()
+	content = '\n'.join( items )
 
-		if path.isunder( nk.localize.localize_folder() ):
+	autolabel = f'<div style="white-space:nowrap;text-align:center;">{content}</div>'
+	
 
-			content = f'{content}\n[loc]'
+	# mdl.debug()
 
-	else:
+	return autolabel
 
-		content = '--'
 
-	return nk.label( content , **kwargs )
+
+
+
+
+
+##     ## ######## ##     ## ##       
+##     ##    ##    ###   ### ##       
+##     ##    ##    #### #### ##       
+#########    ##    ## ### ## ##       
+##     ##    ##    ##     ## ##       
+##     ##    ##    ##     ## ##       
+##     ##    ##    ##     ## ######## 
+
+
+
+def div( content , font = 'Consolas', nowrap = True , center = True ):
+	
+	style = '' # f'font-family:{font};font-size:2;'
+
+	if nowrap: style += 'white-space:nowrap; '
+
+	if center: style += f'text-align:center; '
+
+	return f'<div style="{style}">{content}</div>'
+
+
+def font_span( content , size = 3 , color = 'Cornsilk' , font = 'Consolas' , bg = None , bold = None , nowrap = True ):
+	
+	props = f'size="{size}" color="{color}" face="{font}"'
+
+	style = ''
+
+	if bg: style += f'background-color:{bg}; '
+
+	if bold: style += 'font-weight: bold; '
+
+	if nowrap: style += 'white-space:nowrap; '
+	
+	return f'<span style="{style}"><font {props}>{content}</font></span>'	
+
+
+
+
+##     ##    ###    ##       ##     ## ########  ######  
+##     ##   ## ##   ##       ##     ## ##       ##    ## 
+##     ##  ##   ##  ##       ##     ## ##       ##       
+##     ## ##     ## ##       ##     ## ######    ######  
+ ##   ##  ######### ##       ##     ## ##             ## 
+  ## ##   ##     ## ##       ##     ## ##       ##    ## 
+   ###    ##     ## ########  #######  ########  ######  
+
+
+
+def frange( **kwargs ):
+
+	node = nuke.thisNode()
+
+	ff,lf = node.firstFrame() , node.lastFrame()
+
+	return nk.label( f'{ff}-{lf}' , **kwargs )
+
+
+
+def size( **kwargs ):
+
+	node = nuke.thisNode()
+
+	w,h = node.width() , node.height()
+
+	return nk.label( f'{w}x{h}' , **kwargs )
 
 
 def cspace( **kwargs ):
 
 	node = nuke.thisNode()
 
-	if node['raw'].value():
+	cs = 'raw' if node['raw'].value() else node['colorspace'].value()
 
-		CSPACE = 'raw'
-
-	else:
-
-		CSPACE = node['colorspace'].value()
-
-	return nk.label( CSPACE , **kwargs )
+	return nk.label( cs , **kwargs )
 
 
+def name( **kwargs ):
+
+	kwargs.setdefault( 'size' , 2 )
+
+	name = nuke.thisNode().name()
+
+	return nk.label( name , **kwargs )
 
 
+def full_name( **kwargs ):
 
-CACHE = {}
+	kwargs.setdefault( 'size' , 2 )
 
-
-
-def clear_label_cache():
-
-	__mod__.CACHE.clear()
-
-
-
-def get_values():
-
-	node = nuke.thisNode()
-
-	key = nk.script.script_path() , node.fullName()
-
-	values = __mod__.CACHE.get( key , None )
-
-	if not values or node.shown(): # or mdl.clock.elapsed( 20 , key ):
-
-		values = node.firstFrame() , node.lastFrame() , node.width() , node.height() 
-
-		# print( node.fullName() , values )
-
-		__mod__.CACHE[ key ] = values
-
-	return values	
-
-
-def size(  **kwargs ):
-
-	# return None
-
-	values = __mod__.get_values()
-
-	w,h = values[2], values[3]
-
-	value = f'{w}x{h}'
-
-	return nk.label( value , **kwargs ) 
-
-
-
-def frange( **kwargs ):
-
-	# return None
+	name = nuke.thisNode().fullName()
 	
-	values = __mod__.get_values()
+	return nk.label( name , **kwargs )
 
-	ff,lf = values[0], values[1]
 
-	length = lf-ff+1
+def value( route , **kwargs ):
 
-	value = f'{length}f ({ff}-{lf})'
+	value = nuke.value( route )
 
-	return nk.label( value , **kwargs ) 
-
-	
-
+	return nk.label( value , **kwargs )
 
 
 

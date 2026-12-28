@@ -1,0 +1,9 @@
+{
+	"nodes":[
+		{"id":"78b4db75aa974471","type":"text","text":"```python\n\nimport nuke\nimport mdl\nimport nk\n\nclass Knobs:\n\n\tbutton1 = nk.PyScript_Knob( 'press me' )\n\tnk.Sep()\n\tnk.Dependency( 'Dep' )\n\t\n\tnuke_knob = nuke.PyScript_Knob( 'hello' )\n\t__knobs__.append( nuke_knob )\n\t\n\ndef onCreate():\n\tprint( __name__ , 'onCreate' )\n\ndef button1():\n\tprint( __name__ , nuke.thisKnob().name() )\n\n```\n\n","x":-478,"y":-314,"width":618,"height":654},
+		{"id":"8372f4b58050b14a","type":"text","text":"TODO TESTS\n\nProbar generacion interactiva de knobs\n\nDefinir funcion para pillar el modulo de la ucls en pipeline\n\nCuando recargamos el pipeline borrar los paneles para recrearlos\n\n","x":180,"y":-314,"width":405,"height":533},
+		{"id":"b042606840b560e6","type":"text","text":"Hablar de los callbacks, dependencias, como reaccionan en general","x":-478,"y":363,"width":618,"height":225},
+		{"id":"6943ded465232210","type":"text","text":"Hablar de autolabel","x":180,"y":363,"width":250,"height":60}
+	],
+	"edges":[]
+}
